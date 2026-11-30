@@ -26,13 +26,7 @@ def _a(url: str, text: str) -> str:
 
 
 def _snow_line(ds: DateScore, cfg: Config) -> str:
-    models = " · ".join(f"{m.split('_')[0]} {v:.0f}" for m, v in ds.det_cm.items() if v is not None) or "—"
-    ens = (
-        f" · ens {ds.ens_median:.0f} (P≥{cfg.alerts.watch.prob_cm:.0f}cm {ds.ens_prob * 100:.0f}%)"
-        if ds.ens_median is not None
-        else ""
-    )
-    return f"❄️ ~{ds.snow_cm:.0f} cm @ mid · models {_e(models)}{ens}"
+    return f"❄️ {ds.snow_cm:.0f} cm"
 
 
 def _warnings(ds: DateScore) -> str:
@@ -50,7 +44,7 @@ def _title(t: Trip) -> str:
     ds = t.ds
     icon = "🟢" if ds.stage == "GO" else "👀"
     reason = f" · <i>{_e(t.reason)}</i>" if t.reason else ""
-    return f"{icon} <b>{_e(t.resort.name)}</b> {_e(ds.stage)} · arrive {ds.arrival:%a %d %b} ({ds.lead}d){reason}"
+    return f"{icon} <b>{_e(t.resort.name)}</b> {_e(ds.stage)} · arrive {ds.arrival:%d %b}{reason}"
 
 
 def _flight_line(t: Trip, cfg: Config) -> str:
@@ -58,9 +52,7 @@ def _flight_line(t: Trip, cfg: Config) -> str:
     assert f is not None
     stops = "direct" if f.stops == 0 else f"{f.stops} stop"
     dur = f" · {f.duration_min // 60}h{f.duration_min % 60:02d}" if f.duration_min else ""
-    return (
-        f"✈️ {cfg.group.origin}→{f.destination} {f.out_date[5:]}→{f.ret_date[5:]} · {_e(f.airlines)} · {stops}{dur}"
-    )
+    return f"✈️ {cfg.group.origin}→{f.destination} {f.out_date[5:]}→{f.ret_date[5:]} · {stops}{dur}"
 
 
 def _links(t: Trip, *keys: str) -> str:
@@ -73,11 +65,6 @@ def flight_entry(i: int, t: Trip, cfg: Config) -> str:
     lines.append("   " + _snow_line(t.ds, cfg))
     if w := _warnings(t.ds):
         lines.append("   " + w)
-    x = t.extras_pp
-    lines.append(
-        f"   🚐 +{t.airport.transfer_hours:g}h transfer (~€{x['transfer']:.0f}) · pass €{x['lift_pass']:.0f} "
-        f"· ~{t.travel_hours:g}h door-to-slope"
-    )
     lines.append("   " + _links(t, "flights", "airbnb", "booking"))
     return "\n".join(lines)
 
