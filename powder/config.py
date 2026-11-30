@@ -1,0 +1,162 @@
+"""Typed loaders for config.yaml and resorts.yaml."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------- resorts.yaml
+
+
+class Airport(BaseModel):
+    iata: str
+    transfer_hours: float
+    transfer_eur_pp: float = Field(
+        description="Estimated one-way transfer cost per person (shared shuttle / split rental car)."
+    )
+
+
+class Resort(BaseModel):
+    id: str
+    name: str
+    country: str
+    lat: float
+    lon: float
+    base_m: int
+    summit_m: int
+    mid_m: int | None = None  # defaults to midpoint of base/summit
+    airports: list[Airport]
+    lift_pass_6d_eur: float
+    lodging_query: str  # free-text area for Google Hotels / Booking / Airbnb
+    lodging_radius_km: float = 6.0
+
+    @model_validator(mode="after")
+    def _default_mid(self) -> "Resort":
+        if self.mid_m is None:
+            self.mid_m = round((self.base_m + self.summit_m) / 2)
+        return self
+
+    @property
+    def mid(self) -> int:
+        assert self.mid_m is not None
+        return self.mid_m
+
+
+# ----------------------------------------------------------------- config.yaml
+
+
+class GroupCfg(BaseModel):
+    size: int = 4
+    origin: str = "TLV"
+    timezone: str = "Asia/Jerusalem"
+
+
+class ForecastCfg(BaseModel):
+    deterministic_models: list[str] = ["ecmwf_ifs", "icon_seamless", "gfs_seamless"]
+    ensemble_models: list[str] = ["ecmwf_ifs025", "gfs05"]
+    forecast_days: int = 16
+    cache_ttl_minutes: int = 120
+
+
+class ScoreCfg(BaseModel):
+    days_before: int = 3  # window starts D - days_before
+    stay_days: int = 6  # ski days D .. D + stay_days - 1
+    # weight per window day, from D-days_before to D+stay_days-1 (len = days_before + stay_days)
+    weights: list[float] = [1.0, 1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.3]
+    rain_mm: float = 5.0  # a window day with >= this much rain at mid elevation is a rain day
+    rain_day_penalty: float = 0.2
+    rain_floor: float = 0.3
+    gust_kmh: float = 70.0  # stay day with summit gusts above this = lift-hold day
+    wind_day_penalty: float = 0.08
+    thin_base_cm: float = 50.0
+    thin_base_factor: float = 0.75
+
+    @model_validator(mode="after")
+    def _check_weights(self) -> "ScoreCfg":
+        if len(self.weights) != self.days_before + self.stay_days:
+            raise ValueError("score.weights must have days_before + stay_days entries")
+        return self
+
+
+class WatchCfg(BaseModel):
+    lead_min: int = 8
+    lead_max: int = 14
+    median_cm: float = 40
+    prob_cm: float = 30
+    prob_min: float = 0.6
+    min_score: float = 25
+
+
+class GoCfg(BaseModel):
+    lead_min: int = 3
+    lead_max: int = 8
+    cm: float = 40
+    min_models: int = 2
+    min_score: float = 25
+
+
+class AlertCfg(BaseModel):
+    watch: WatchCfg = WatchCfg()
+    go: GoCfg = GoCfg()
+    realert_score_jump: float = 0.25  # re-alert if score grows by >= 25 %
+    same_storm_days: int = 3  # best arrival date within +-N days = same storm
+    max_resorts_in_message: int = 8
+
+
+class FlightsCfg(BaseModel):
+    enabled: bool = True
+    provider: str = "serpapi"  # serpapi | duffel
+    # (outbound offset, return offset) relative to arrival date D
+    date_pairs: list[tuple[int, int]] = [(-1, 6), (0, 6)]
+    adults_in_search: int | None = None  # None -> group.size
+    price_is_total: bool = True  # SerpApi docs don't say; verify once and flip if needed
+    max_stops: int = 1
+    currency: str = "EUR"
+
+
+class LodgingCfg(BaseModel):
+    enabled: bool = True
+    max_km_from_lifts: float = 5.0
+    min_rating: float = 3.8
+    results: int = 3
+
+
+class PricingCfg(BaseModel):
+    stages: list[str] = ["GO"]  # which stages trigger paid API calls
+    max_resorts_per_run: int = 5
+    cache_hours: int = 12
+    flights: FlightsCfg = FlightsCfg()
+    lodging: LodgingCfg = LodgingCfg()
+    fx_to_eur: dict[str, float] = {"EUR": 1.0, "USD": 0.92, "GBP": 1.17, "CHF": 1.06, "ILS": 0.25}
+
+
+class RankCfg(BaseModel):
+    top_n: int = 5  # entries per sheet (by flight / by flight + stay)
+
+
+class Config(BaseModel):
+    group: GroupCfg = GroupCfg()
+    forecast: ForecastCfg = ForecastCfg()
+    score: ScoreCfg = ScoreCfg()
+    alerts: AlertCfg = AlertCfg()
+    pricing: PricingCfg = PricingCfg()
+    rank: RankCfg = RankCfg()
+
+
+def load_config(path: Path | str = ROOT / "config.yaml") -> Config:
+    data = yaml.safe_load(Path(path).read_text()) or {}
+    return Config.model_validate(data)
+
+
+def load_resorts(path: Path | str = ROOT / "resorts.yaml") -> list[Resort]:
+    data = yaml.safe_load(Path(path).read_text())
+    resorts = [Resort.model_validate(r) for r in data["resorts"]]
+    ids = [r.id for r in resorts]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate resort ids in resorts.yaml")
+    return resorts

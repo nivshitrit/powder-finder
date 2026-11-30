@@ -1,0 +1,343 @@
+# Hand-curated resort catalog.
+# lat/lon = main lift base / village. mid_m defaults to (base+summit)/2 unless set.
+# transfer_hours / transfer_eur_pp (one way, per person) and lift_pass_6d_eur are ESTIMATES
+# for the 2026-27 season — sanity-check before trusting the cost ranking.
+
+resorts:
+  # ---------------------------------------------------------------- GVA cluster
+  - id: chamonix
+    name: Chamonix
+    country: FR
+    lat: 45.9237
+    lon: 6.8694
+    base_m: 1035
+    summit_m: 3275
+    mid_m: 2000
+    airports:
+      - {iata: GVA, transfer_hours: 1.25, transfer_eur_pp: 35}
+    lift_pass_6d_eur: 390
+    lodging_query: Chamonix-Mont-Blanc
+
+  - id: verbier
+    name: Verbier
+    country: CH
+    lat: 46.0961
+    lon: 7.2286
+    base_m: 1500
+    summit_m: 3330
+    mid_m: 2200
+    airports:
+      - {iata: GVA, transfer_hours: 2.0, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 450
+    lodging_query: Verbier
+
+  - id: val-disere-tignes
+    name: Val d'Isère / Tignes
+    country: FR
+    lat: 45.4486
+    lon: 6.9797
+    base_m: 1550
+    summit_m: 3456
+    mid_m: 2300
+    airports:
+      - {iata: GVA, transfer_hours: 3.5, transfer_eur_pp: 70}
+      - {iata: LYS, transfer_hours: 3.25, transfer_eur_pp: 70}
+    lift_pass_6d_eur: 400
+    lodging_query: Val d'Isère
+
+  - id: trois-vallees
+    name: Les 3 Vallées (Méribel)
+    country: FR
+    lat: 45.3967
+    lon: 6.5656
+    base_m: 1300
+    summit_m: 3230
+    mid_m: 2100
+    airports:
+      - {iata: GVA, transfer_hours: 2.5, transfer_eur_pp: 65}
+      - {iata: LYS, transfer_hours: 2.5, transfer_eur_pp: 65}
+    lift_pass_6d_eur: 420
+    lodging_query: Méribel
+
+  - id: avoriaz
+    name: Avoriaz / Morzine
+    country: FR
+    lat: 46.1905
+    lon: 6.7739
+    base_m: 1000
+    summit_m: 2466
+    mid_m: 1800
+    airports:
+      - {iata: GVA, transfer_hours: 1.5, transfer_eur_pp: 40}
+    lift_pass_6d_eur: 340
+    lodging_query: Avoriaz
+
+  # ---------------------------------------------------------------- ZRH cluster
+  - id: laax
+    name: Laax
+    country: CH
+    lat: 46.8075
+    lon: 9.2577
+    base_m: 1100
+    summit_m: 3018
+    mid_m: 2000
+    airports:
+      - {iata: ZRH, transfer_hours: 2.0, transfer_eur_pp: 50}
+    lift_pass_6d_eur: 420
+    lodging_query: Laax
+
+  - id: andermatt
+    name: Andermatt
+    country: CH
+    lat: 46.6356
+    lon: 8.5939
+    base_m: 1447
+    summit_m: 2961
+    mid_m: 2200
+    airports:
+      - {iata: ZRH, transfer_hours: 1.75, transfer_eur_pp: 45}
+    lift_pass_6d_eur: 400
+    lodging_query: Andermatt
+
+  - id: engelberg
+    name: Engelberg
+    country: CH
+    lat: 46.8205
+    lon: 8.4013
+    base_m: 1050
+    summit_m: 3020
+    mid_m: 1900
+    airports:
+      - {iata: ZRH, transfer_hours: 1.25, transfer_eur_pp: 40}
+    lift_pass_6d_eur: 390
+    lodging_query: Engelberg
+
+  - id: davos
+    name: Davos Klosters
+    country: CH
+    lat: 46.8027
+    lon: 9.8360
+    base_m: 1560
+    summit_m: 2844
+    mid_m: 2200
+    airports:
+      - {iata: ZRH, transfer_hours: 2.25, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 410
+    lodging_query: Davos
+
+  # ------------------------------------------------------- INN / MUC / SZG cluster
+  - id: st-anton
+    name: St Anton am Arlberg
+    country: AT
+    lat: 47.1297
+    lon: 10.2685
+    base_m: 1304
+    summit_m: 2811
+    mid_m: 2000
+    airports:
+      - {iata: INN, transfer_hours: 1.25, transfer_eur_pp: 40}
+      - {iata: ZRH, transfer_hours: 2.5, transfer_eur_pp: 55}
+      - {iata: MUC, transfer_hours: 3.0, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 410
+    lodging_query: St. Anton am Arlberg
+
+  - id: ischgl
+    name: Ischgl
+    country: AT
+    lat: 47.0127
+    lon: 10.2915
+    base_m: 1377
+    summit_m: 2872
+    mid_m: 2200
+    airports:
+      - {iata: INN, transfer_hours: 1.5, transfer_eur_pp: 45}
+      - {iata: ZRH, transfer_hours: 3.0, transfer_eur_pp: 60}
+      - {iata: MUC, transfer_hours: 3.5, transfer_eur_pp: 60}
+    lift_pass_6d_eur: 390
+    lodging_query: Ischgl
+
+  - id: solden
+    name: Sölden
+    country: AT
+    lat: 46.9655
+    lon: 11.0076
+    base_m: 1350
+    summit_m: 3340
+    mid_m: 2200
+    airports:
+      - {iata: INN, transfer_hours: 1.25, transfer_eur_pp: 40}
+      - {iata: MUC, transfer_hours: 3.0, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 380
+    lodging_query: Sölden
+
+  - id: mayrhofen
+    name: Mayrhofen (Zillertal)
+    country: AT
+    lat: 47.1667
+    lon: 11.8667
+    base_m: 630
+    summit_m: 2500
+    mid_m: 1800
+    airports:
+      - {iata: INN, transfer_hours: 1.0, transfer_eur_pp: 35}
+      - {iata: MUC, transfer_hours: 2.25, transfer_eur_pp: 50}
+      - {iata: SZG, transfer_hours: 2.5, transfer_eur_pp: 50}
+    lift_pass_6d_eur: 340
+    lodging_query: Mayrhofen
+
+  - id: obertauern
+    name: Obertauern
+    country: AT
+    lat: 47.2500
+    lon: 13.5600
+    base_m: 1630
+    summit_m: 2313
+    airports:
+      - {iata: SZG, transfer_hours: 1.25, transfer_eur_pp: 40}
+      - {iata: MUC, transfer_hours: 2.75, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 320
+    lodging_query: Obertauern
+
+  # ---------------------------------------------------- MXP / TRN / BGY cluster
+  - id: cervinia
+    name: Cervinia
+    country: IT
+    lat: 45.9336
+    lon: 7.6297
+    base_m: 2050
+    summit_m: 3480
+    mid_m: 2600
+    airports:
+      - {iata: TRN, transfer_hours: 2.0, transfer_eur_pp: 50}
+      - {iata: MXP, transfer_hours: 2.25, transfer_eur_pp: 50}
+    lift_pass_6d_eur: 330
+    lodging_query: Breuil-Cervinia
+
+  - id: la-thuile
+    name: La Thuile
+    country: IT
+    lat: 45.7136
+    lon: 6.9505
+    base_m: 1441
+    summit_m: 2641
+    airports:
+      - {iata: GVA, transfer_hours: 2.0, transfer_eur_pp: 55}
+      - {iata: TRN, transfer_hours: 2.0, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 290
+    lodging_query: La Thuile
+
+  - id: livigno
+    name: Livigno
+    country: IT
+    lat: 46.5386
+    lon: 10.1356
+    base_m: 1816
+    summit_m: 2797
+    mid_m: 2300
+    airports:
+      - {iata: BGY, transfer_hours: 3.5, transfer_eur_pp: 55}
+      - {iata: MXP, transfer_hours: 4.0, transfer_eur_pp: 60}
+      - {iata: INN, transfer_hours: 3.0, transfer_eur_pp: 60}
+    lift_pass_6d_eur: 310
+    lodging_query: Livigno
+
+  - id: monterosa
+    name: Monterosa (Champoluc / Gressoney)
+    country: IT
+    lat: 45.8312
+    lon: 7.7265
+    base_m: 1568
+    summit_m: 2971
+    mid_m: 2200
+    airports:
+      - {iata: MXP, transfer_hours: 2.0, transfer_eur_pp: 50}
+      - {iata: TRN, transfer_hours: 2.0, transfer_eur_pp: 50}
+    lift_pass_6d_eur: 310
+    lodging_query: Champoluc
+
+  # ------------------------------------------------------------- VRN / VCE cluster
+  - id: val-gardena
+    name: Val Gardena (Dolomiti Superski)
+    country: IT
+    lat: 46.5550
+    lon: 11.7600
+    base_m: 1563
+    summit_m: 2518
+    mid_m: 2000
+    airports:
+      - {iata: VRN, transfer_hours: 2.75, transfer_eur_pp: 55}
+      - {iata: VCE, transfer_hours: 3.0, transfer_eur_pp: 55}
+      - {iata: INN, transfer_hours: 1.75, transfer_eur_pp: 50}
+    lift_pass_6d_eur: 400
+    lodging_query: Selva di Val Gardena
+
+  - id: arabba
+    name: Arabba (Dolomiti Superski)
+    country: IT
+    lat: 46.4977
+    lon: 11.8746
+    base_m: 1602
+    summit_m: 3265
+    mid_m: 2200
+    airports:
+      - {iata: VCE, transfer_hours: 2.75, transfer_eur_pp: 55}
+      - {iata: VRN, transfer_hours: 3.0, transfer_eur_pp: 55}
+      - {iata: INN, transfer_hours: 2.5, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 400
+    lodging_query: Arabba
+
+  # --------------------------------------------------------------- BCN / TLS
+  - id: grandvalira
+    name: Grandvalira (Soldeu)
+    country: AD
+    lat: 42.5767
+    lon: 1.6680
+    base_m: 1710
+    summit_m: 2640
+    mid_m: 2200
+    airports:
+      - {iata: BCN, transfer_hours: 3.0, transfer_eur_pp: 45}
+      - {iata: TLS, transfer_hours: 3.0, transfer_eur_pp: 45}
+    lift_pass_6d_eur: 310
+    lodging_query: Soldeu
+
+  - id: baqueira
+    name: Baqueira-Beret
+    country: ES
+    lat: 42.7008
+    lon: 0.9339
+    base_m: 1500
+    summit_m: 2610
+    mid_m: 2000
+    airports:
+      - {iata: TLS, transfer_hours: 2.5, transfer_eur_pp: 50}
+      - {iata: BCN, transfer_hours: 4.0, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 340
+    lodging_query: Vielha
+
+  # ----------------------------------------------------------------- SOF / TBS
+  - id: bansko
+    name: Bansko
+    country: BG
+    lat: 41.8384
+    lon: 23.4885
+    base_m: 990
+    summit_m: 2560
+    mid_m: 1800
+    airports:
+      - {iata: SOF, transfer_hours: 2.0, transfer_eur_pp: 25}
+    lift_pass_6d_eur: 240
+    lodging_query: Bansko
+
+  - id: gudauri
+    name: Gudauri
+    country: GE
+    lat: 42.4775
+    lon: 44.4797
+    base_m: 1990
+    summit_m: 3279
+    mid_m: 2500
+    airports:
+      - {iata: TBS, transfer_hours: 2.0, transfer_eur_pp: 20}
+    lift_pass_6d_eur: 130
+    lodging_query: Gudauri

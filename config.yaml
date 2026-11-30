@@ -1,0 +1,69 @@
+# Powder Chaser — tunables. The group can edit this without touching code.
+
+group:
+  size: 4               # TODO: confirm with the group (3–6)
+  origin: TLV
+  timezone: Asia/Jerusalem
+
+forecast:
+  # Deterministic models used for GO (Open-Meteo model ids). Coverage today:
+  # ecmwf_ifs (HRES 9 km) 15 d, icon_seamless ~7 d, gfs_seamless 16 d.
+  deterministic_models: [ecmwf_ifs, icon_seamless, gfs_seamless]
+  # Ensembles used for WATCH (members pooled): ECMWF ENS 51 members 15 d, GEFS 0.5° 31 members 16 d.
+  ensemble_models: [ecmwf_ifs025, gfs05]
+  forecast_days: 16
+  cache_ttl_minutes: 120
+
+score:
+  days_before: 3        # window = [D-3, D+5] for a 6-day stay starting D
+  stay_days: 6
+  # weight per window day: D-3 D-2 D-1 | D  D+1 D+2 D+3 D+4 D+5
+  weights:               [1.0, 1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.3]
+  rain_mm: 5.0          # day with >= 5 mm rain at mid-mountain counts as a rain day
+  rain_day_penalty: 0.2
+  rain_floor: 0.3
+  gust_kmh: 70          # summit gusts above this on a stay day = likely lift holds
+  wind_day_penalty: 0.08
+  thin_base_cm: 50      # projected mid-mountain snow depth on day D
+  thin_base_factor: 0.75
+
+alerts:
+  watch:                # ensemble trend, far out
+    lead_min: 8
+    lead_max: 14
+    median_cm: 40       # ensemble median fresh snow in window
+    prob_cm: 30
+    prob_min: 0.6       # P(fresh >= 30 cm) >= 60 %
+    min_score: 25
+  go:                   # deterministic models agree, close in
+    lead_min: 3
+    lead_max: 8
+    cm: 40
+    min_models: 2       # >= 2 of 3 models with >= 40 cm
+    min_score: 25
+  realert_score_jump: 0.25
+  same_storm_days: 3
+  max_resorts_in_message: 8
+
+pricing:
+  stages: [GO]          # only GO spends paid API searches
+  max_resorts_per_run: 5   # resorts priced per alert (~3 SerpApi searches each, cached 12 h)
+  cache_hours: 12
+  flights:
+    enabled: true
+    provider: serpapi   # serpapi | duffel
+    date_pairs:         # [outbound offset, return offset] relative to first ski day D
+      - [-1, 6]
+      - [0, 6]
+    price_is_total: true  # SerpApi docs don't say whether price covers all adults — verify once
+    max_stops: 1
+    currency: EUR
+  lodging:
+    enabled: true
+    max_km_from_lifts: 5
+    min_rating: 3.8
+    results: 3
+  fx_to_eur: {EUR: 1.0, USD: 0.92, GBP: 1.17, CHF: 1.06, ILS: 0.25}
+
+rank:
+  top_n: 5              # entries per Telegram sheet: (1) by flight price, (2) by flight + stay

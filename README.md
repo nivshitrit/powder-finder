@@ -1,0 +1,112 @@
+# Powder Chaser
+
+Storm-triggered snowboard trip finder, TLV → Europe. Twice a day it checks forecasts for 24 resorts.
+Only when a real storm is coming does it price flights and group lodging. It then sends the options to
+Telegram as two lists:
+
+1. **Sorted by flight price**: round trip, per person.
+2. **Sorted by flight + stay**: flight plus the cheapest group rental found via Google Hotels, per person.
+
+Snow decides which resorts appear. Price decides the order. There is no budget cap.
+
+- **WATCH**: ensemble trend, 8–14 days out. Clear leave with the group.
+- **GO**: at least 2 of 3 deterministic models agree on ≥ 40 cm, 3–8 days out. Book.
+
+```
+GitHub Actions cron (06:00 + 18:00 Israel, Nov–Apr)
+  └─ python -m powder run
+       forecast → score → gate → flights → lodging → sort by price → Telegram
+  └─ state.json committed back (dedupe + storm history + 12 h price cache)
+```
+
+## Quick start
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m powder forecast-only                 # storm table for all resorts, no API keys needed
+.venv/bin/python -m powder run --dry-run --no-pricing    # full pipeline, writes out/message.html + out/chart.png
+.venv/bin/python -m powder run --dry-run --lower-thresholds 0.25   # force alerts to preview the message
+.venv/bin/python -m powder backtest --start 2025-12-01 --end 2026-04-15
+.venv/bin/pytest -q
+```
+
+`--only chamonix,st-anton` limits any command to some resorts. `-v` shows the HTTP calls.
+
+## Setup (one time)
+
+1. **Telegram**: ask @BotFather for `/newbot` and copy the token. Add the bot to the group chat and send a
+   message. `https://api.telegram.org/bot<TOKEN>/getUpdates` then shows the `chat.id`. Group ids are negative.
+2. **SerpApi** ([serpapi.com](https://serpapi.com)): the free plan currently gives 250 searches/month, and only
+   successful searches count. Each priced resort costs about 3 searches: 2 date pairs for flights plus 1 for lodging.
+   Up to `pricing.max_resorts_per_run` (5) GO resorts are priced per alert, and results are cached for 12 h.
+3. **Repo secrets**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SERPAPI_KEY`. `DUFFEL_TOKEN` is optional,
+   for `pricing.flights.provider: duffel`.
+4. **End-to-end test**: Actions → *powder* → *Run workflow*, with `lower_thresholds = 0.2`. A Telegram
+   message with the chart, prices and links should arrive. Runs with lowered thresholds never commit state.
+
+## Files
+
+| | |
+|---|---|
+| `resorts.yaml` | 24 resorts: coordinates, base/mid/summit elevation, airports with transfer time and cost, 6-day pass price. **Transfer costs and pass prices are estimates.** They are shown for information only and are not part of the sorting. |
+| `config.yaml` | Everything the group might tune: group size, thresholds, penalties, pricing limits. **Group size (4) is a placeholder.** |
+| `state.json` | Written by the workflow. Delete a resort's entry to make it alert again. |
+| `powder/forecast.py` | Open-Meteo client. Three batched calls cover all resorts. Disk cache in `.cache/`. |
+| `powder/score.py` | Window sums, penalties, WATCH/GO staging. |
+| `powder/flights.py` · `lodging.py` | SerpApi / Duffel adapters, price cache, Airbnb / Booking / Google Flights deep links. |
+| `powder/rank.py` · `notify.py` · `chart.py` | Trip prices and the two sort orders, Telegram messages, PNG chart. |
+| `powder/backtest.py` | Replays the GO rule using Open-Meteo's previous-runs archive. |
+
+## How scoring works
+
+For arrival day D (first ski day) the window is **[D-3, D+5]**: the 3 days before you arrive plus 6 ski days.
+All values are at **mid-mountain elevation**, so rain in the valley isn't mistaken for no snow.
+
+- **fresh**: total snowfall in the window, per deterministic model and per ensemble member.
+- **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor.
+  - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
+  - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
+  - thin base: projected snow depth at mid on day D < 50 cm. Models put snow depth on their own grid, which is often lower than mid-mountain, so the code takes the most generous model.
+- **GO**: at least 2 models with ≥ 40 cm, score ≥ 25, lead 3–8 days.
+- **WATCH**: ensemble median ≥ 40 cm, P(≥ 30 cm) ≥ 60 %, score ≥ 25, lead 8–14 days.
+- A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
+  ICON only reaches about 7 days, so GO at leads 6–8 effectively needs ECMWF and GFS to agree.
+
+**Dedupe**: each resort tracks one storm, and a best arrival date within ±3 days counts as the same storm. It
+alerts on a new storm, on WATCH → GO, or when the score rises ≥ 25 %. If Telegram fails, the alert retries on the next run.
+
+**Models** (all Open-Meteo, free, no key):
+- Deterministic: `ecmwf_ifs` (HRES 9 km, 15 days), `icon_seamless` (~7 days), `gfs_seamless` (16 days).
+- Ensembles: `ecmwf_ifs025` (51 members, 15 days) plus `gfs05` (31 members, 16 days), pooled. The 0.25° GEFS only reaches 10 days, too short for WATCH.
+
+## Backtest
+
+`backtest` rebuilds, for every issue day of a past season, the forecast that existed then
+(`snowfall_previous_dayN`). It reports whether GO fired before the storms that actually came. Caveats:
+
+- Open-Meteo archives leads 1–7 only. Leads ≥ 7 can't be tested, and ICON's archive stops at about 5 days.
+- No ensembles are archived, so WATCH isn't backtested.
+- Truth is the models' own lead-0 snowfall, not station data.
+- Rain, wind and base penalties aren't replayed.
+
+First run, 2025-26 season, all 24 resorts, default thresholds:
+
+| lead | POD (storms caught) | FAR (false alarms) |
+|---|---|---|
+| 3 days | 47 % | 10 % |
+| 4 days | 35 % | 14 % |
+| 5 days | 21 % | 10 % |
+| 6 days | 2 % | 0 % |
+
+The biggest dumps were caught 3–6 days ahead, such as Chamonix in February (~120 cm) and St Anton (~90 cm).
+Low false alarms with low POD mean the thresholds are conservative. Try `alerts.go.cm: 30` and re-run.
+
+## Open items
+
+- Confirm the group size in `config.yaml`.
+- **SerpApi flight price**: the docs don't say whether `price` is the total for all adults or per person.
+  Run one search with `adults=1` and `adults=4` and set `pricing.flights.price_is_total`.
+- **SerpApi hotels**: the `link` and `essential_info` "Sleeps N" fields aren't documented. The code falls back to a
+  Google Travel search link and to no capacity filter when they're missing.
+- **Cron timing**: it is fixed to IST (UTC+2). In late March and April (IDT) the runs fire at 07:00 / 19:00 Israel time.
+- Telegram commands (`/status`, `/mute 3d`) are not built yet.

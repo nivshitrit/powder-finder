@@ -1,0 +1,102 @@
+"""state.json: alert dedupe, storm evolution history and a small price cache.
+
+Committed back to the repo by the GitHub Actions workflow, so keep it small.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from powder.config import ROOT, Config
+from powder.score import STAGE_RANK, DateScore
+
+STATE_PATH = ROOT / "state.json"
+HISTORY_MAX = 40
+
+
+def load_state(path: Path = STATE_PATH) -> dict[str, Any]:
+    if path.exists() and path.read_text().strip():
+        st = json.loads(path.read_text())
+    else:
+        st = {}
+    st.setdefault("version", 1)
+    st.setdefault("storms", {})
+    st.setdefault("price_cache", {})
+    st.setdefault("last_run", None)
+    return st
+
+
+def save_state(st: dict[str, Any], path: Path = STATE_PATH) -> None:
+    path.write_text(json.dumps(st, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+
+
+def prune(st: dict[str, Any], today: date, now: datetime, cfg: Config) -> None:
+    """Drop storms whose trip is over and expired price-cache entries."""
+    stay = cfg.score.stay_days
+    for rid in list(st["storms"]):
+        if date.fromisoformat(st["storms"][rid]["arrival"]) + timedelta(days=stay) < today:
+            del st["storms"][rid]
+    ttl = timedelta(hours=cfg.pricing.cache_hours)
+    for key in list(st["price_cache"]):
+        if now - datetime.fromisoformat(st["price_cache"][key]["at"]) > ttl:
+            del st["price_cache"][key]
+
+
+def update_storms(
+    st: dict[str, Any], bests: list[DateScore], now: datetime, cfg: Config
+) -> list[tuple[DateScore, str]]:
+    """Track each resort's storm; return [(score, reason)] for those that should alert now.
+
+    A resort's best date within +-same_storm_days of the stored arrival is the same storm.
+    Alert on: new storm, WATCH -> GO, or score up >= realert_score_jump since the last alert.
+    """
+    al = cfg.alerts
+    alerts: list[tuple[DateScore, str]] = []
+    stamp = now.isoformat(timespec="minutes")
+    for ds in bests:
+        rec = st["storms"].get(ds.resort_id)
+        same = rec is not None and abs((date.fromisoformat(rec["arrival"]) - ds.arrival).days) <= al.same_storm_days
+
+        if ds.stage is None:
+            if same:  # storm still tracked but faded below thresholds: record evolution only
+                rec["history"].append({"at": stamp, "arrival": ds.arrival.isoformat(), "stage": None, "score": ds.score})
+                rec["history"] = rec["history"][-HISTORY_MAX:]
+            continue
+
+        if not same:
+            rec = {
+                "first_seen": stamp,
+                "arrival": ds.arrival.isoformat(),
+                "alerted_stage": None,
+                "alerted_score": 0.0,
+                "alerted_at": None,
+                "history": [],
+            }
+            st["storms"][ds.resort_id] = rec
+            reason = "new"
+        elif STAGE_RANK[ds.stage] > STAGE_RANK[rec["alerted_stage"]]:
+            reason = f"{rec['alerted_stage'] or 'none'}→{ds.stage}"
+        elif rec["alerted_score"] and ds.score >= rec["alerted_score"] * (1 + al.realert_score_jump):
+            reason = f"score {rec['alerted_score']:.0f}→{ds.score:.0f}"
+        elif rec["alerted_stage"] is None:
+            reason = "new"
+        else:
+            reason = ""
+
+        rec["arrival"] = ds.arrival.isoformat()
+        rec["history"].append({"at": stamp, "arrival": ds.arrival.isoformat(), "stage": ds.stage, "score": ds.score})
+        rec["history"] = rec["history"][-HISTORY_MAX:]
+        if reason:
+            alerts.append((ds, reason))
+    return alerts
+
+
+def mark_alerted(st: dict[str, Any], alerts: list[tuple[DateScore, str]], now: datetime) -> None:
+    for ds, _ in alerts:
+        rec = st["storms"][ds.resort_id]
+        rec["alerted_stage"] = ds.stage
+        rec["alerted_score"] = ds.score
+        rec["alerted_at"] = now.isoformat(timespec="minutes")

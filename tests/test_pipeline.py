@@ -1,0 +1,211 @@
+"""State dedupe, ranking, adapters (mocked HTTP), message formatting."""
+
+import json
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import httpx
+import yaml
+from conftest import TODAY
+
+from powder.config import ROOT, Config, load_config
+from powder.flights import SerpApiFlights, cheapest_for_resort
+from powder.lodging import SerpApiLodging, airbnb_link, booking_link
+from powder.notify import format_messages
+from powder.rank import build_trip, by_flight, by_total
+from powder.score import DateScore
+from powder.state import load_state, mark_alerted, prune, update_storms
+
+NOW = datetime(2026, 11, 30, 6, 0, tzinfo=ZoneInfo("Asia/Jerusalem"))
+
+
+def ds(rid="chamonix", lead=5, stage="GO", score=50.0, **kw) -> DateScore:
+    return DateScore(rid, TODAY + timedelta(days=lead), lead, stage=stage, score=score, snow_cm=score, **kw)
+
+
+def test_config_yaml_matches_defaults():
+    assert load_config() == Config(), "config.yaml and code defaults drifted"
+
+
+# ---------------------------------------------------------------- state / dedupe
+
+
+def test_dedupe_lifecycle(tmp_path, cfg):
+    st = load_state(tmp_path / "missing.json")
+    run = lambda *bests: update_storms(st, list(bests), NOW, cfg)  # noqa: E731
+
+    a = run(ds(stage="WATCH", lead=10, score=40))
+    assert [r for _, r in a] == ["new"]
+    mark_alerted(st, a, NOW)
+
+    assert run(ds(stage="WATCH", lead=9, score=45)) == []  # same storm, small change
+    a = run(ds(stage="GO", lead=8, score=45))  # 2 days shift = same storm, stage upgrade
+    assert [r for _, r in a] == ["WATCH→GO"]
+    mark_alerted(st, a, NOW)
+
+    assert run(ds(stage="GO", lead=8, score=55)) == []  # +22 %: below the 25 % re-alert jump
+    a = run(ds(stage="GO", lead=8, score=57))
+    assert a and a[0][1].startswith("score")
+    mark_alerted(st, a, NOW)
+
+    a = run(ds(stage="GO", lead=3, score=57))  # 5 days earlier -> a different storm
+    assert [r for _, r in a] == ["new"]
+    assert len(st["storms"]["chamonix"]["history"]) == 1
+
+
+def test_unsent_alert_retries_next_run(cfg):
+    st = load_state(ROOT / "nonexistent.json")
+    assert update_storms(st, [ds()], NOW, cfg)  # Telegram failed -> mark_alerted not called
+    assert update_storms(st, [ds()], NOW, cfg)  # so it alerts again
+
+
+def test_prune(cfg):
+    st = load_state(ROOT / "nonexistent.json")
+    update_storms(st, [ds(lead=3)], NOW, cfg)
+    st["price_cache"]["k"] = {"at": (NOW - timedelta(hours=13)).isoformat(), "data": []}
+    prune(st, TODAY + timedelta(days=10), NOW, cfg)
+    assert st["storms"] == {} and st["price_cache"] == {}
+
+
+# ---------------------------------------------------------------- adapters (mock HTTP)
+
+SERP_FLIGHTS = {
+    "best_flights": [
+        {
+            "flights": [
+                {"departure_airport": {"id": "TLV"}, "arrival_airport": {"id": "GVA"}, "airline": "EasyJet"}
+            ],
+            "total_duration": 290,
+            "price": 1200,
+        }
+    ],
+    "other_flights": [
+        {
+            "flights": [
+                {"departure_airport": {"id": "TLV"}, "arrival_airport": {"id": "ATH"}, "airline": "Aegean"},
+                {"departure_airport": {"id": "ATH"}, "arrival_airport": {"id": "GVA"}, "airline": "Aegean"},
+            ],
+            "total_duration": 420,
+            "price": 1000,
+        }
+    ],
+}
+
+
+def _client(payload, seen):
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(dict(req.url.params))
+        return httpx.Response(200, json=payload)
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_serpapi_flights_parse_and_cache(chamonix, cfg):
+    seen: list[dict] = []
+    p = SerpApiFlights("k", cfg, client=_client(SERP_FLIGHTS, seen))
+    cache: dict = {}
+    offers = cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
+    assert len(seen) == len(cfg.pricing.flights.date_pairs)
+    assert seen[0]["arrival_id"] == "GVA" and seen[0]["adults"] == "4" and seen[0]["type"] == "1"
+    assert offers[0].price_pp_eur == 250 and offers[0].stops == 1 and offers[0].destination == "GVA"
+    cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
+    assert len(seen) == 2, "second call must come from the price cache"
+
+
+def test_serpapi_lodging_filters(chamonix, cfg):
+    near = {"latitude": chamonix.lat + 0.01, "longitude": chamonix.lon}
+    far = {"latitude": chamonix.lat + 0.5, "longitude": chamonix.lon}
+    payload = {
+        "properties": [
+            {"name": "Chalet OK", "rate_per_night": {"extracted_lowest": 240}, "gps_coordinates": near,
+             "overall_rating": 4.6, "essential_info": ["Entire chalet", "Sleeps 6"]},
+            {"name": "Too far", "rate_per_night": {"extracted_lowest": 100}, "gps_coordinates": far},
+            {"name": "Too small", "rate_per_night": {"extracted_lowest": 90}, "gps_coordinates": near,
+             "essential_info": ["Sleeps 2"]},
+            {"name": "Pricey but fine", "rate_per_night": {"extracted_lowest": 900}, "gps_coordinates": near},
+        ]
+    }
+    seen: list[dict] = []
+    stays = SerpApiLodging("k", cfg, client=_client(payload, seen)).search(
+        chamonix, date(2026, 12, 4), date(2026, 12, 11), 4
+    )
+    assert [s.name for s in stays] == ["Chalet OK", "Pricey but fine"]  # no price cap, cheapest first
+    assert seen[0]["vacation_rentals"] == "true" and seen[0]["bedrooms"] == "2"
+
+
+def test_deep_links(chamonix):
+    a = airbnb_link(chamonix, date(2026, 12, 4), date(2026, 12, 11), 5)
+    b = booking_link(chamonix, date(2026, 12, 4), date(2026, 12, 11), 5)
+    assert "checkin=2026-12-04" in a and "adults=5" in a and "ne_lat=" in a and "/s/Chamonix-Mont-Blanc/" in a
+    assert "checkout=2026-12-11" in b and "group_adults=5" in b
+
+
+# ---------------------------------------------------------------- rank / message
+
+
+def _trip(cfg, rid, score, flight_pp=None, night=None, stage="GO"):
+    from powder.config import load_resorts
+    from powder.flights import FlightOffer
+    from powder.lodging import Stay
+
+    r = next(x for x in load_resorts() if x.id == rid)
+    a = r.airports[0].iata
+    flights = [FlightOffer("t", flight_pp, "2026-12-04", "2026-12-11", a, "X", 0, 270, "http://f")] if flight_pp else []
+    stays = [Stay("S", night, 1.0, 4.5, 10, 6, "rental", "http://s")] if night else []
+    return build_trip(r, ds(rid, score=score, stage=stage), flights, stays, cfg)
+
+
+def test_two_sheets_sorted_by_price(cfg):
+    a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # flight 500, total 500+175=675
+    b = _trip(cfg, "verbier", 90, flight_pp=300, night=600)  # flight 300, total 300+1050=1350
+    c = _trip(cfg, "chamonix", 70, flight_pp=400)  # no stay found
+    d = _trip(cfg, "laax", 99, stage="WATCH")  # not priced
+    trips = [a, b, c, d]
+    assert a.total_pp == 500 + round(100 * 7 / 4)
+    assert c.total_pp is None and d.flight_pp is None
+
+    assert [t.resort.id for t in by_flight(trips)] == ["verbier", "chamonix", "gudauri", "laax"]
+    assert [t.resort.id for t in by_total(trips)][:2] == ["gudauri", "verbier"]
+
+    one, two = format_messages(trips, cfg)
+    assert one.index("Verbier") < one.index("Chamonix") < one.index("Gudauri") < one.index("Not priced")
+    assert "Laax" in one.split("Not priced")[1]
+    assert "<b>1. €300</b>" in one
+    assert two.index("Gudauri") < two.index("Verbier")
+    assert "<b>1. €675</b>" in two and "No stay priced" in two and "Chamonix" in two
+    assert "budget" not in one + two
+    assert len(one) <= 4096 and len(two) <= 4096
+
+
+def test_no_prices_sends_one_message(cfg):
+    msgs = format_messages([_trip(cfg, "gudauri", 40), _trip(cfg, "laax", 60)], cfg)
+    assert len(msgs) == 1 and "set SERPAPI_KEY" in msgs[0]
+
+
+def test_message_escapes_html(cfg, chamonix):
+    t = build_trip(chamonix, ds(), [], [], cfg, reason="<new>")
+    (msg,) = format_messages([t], cfg)
+    assert "&lt;new&gt;" in msg and "Not priced" in msg
+
+
+def test_resorts_yaml_sane():
+    data = yaml.safe_load((ROOT / "resorts.yaml").read_text())["resorts"]
+    assert len(data) >= 20
+    for r in data:
+        assert r["base_m"] < r["summit_m"]
+        assert all(len(a["iata"]) == 3 for a in r["airports"])
+
+
+def test_state_json_is_valid():
+    json.loads((ROOT / "state.json").read_text())
+
+
+def test_long_message_drops_whole_entries(cfg):
+    trips = [_trip(cfg, r, 50, stage="WATCH") for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
+                                                        "chamonix", "avoriaz", "ischgl", "solden", "livigno"]]
+    cfg.alerts.max_resorts_in_message = 10
+    for t in trips:  # make every entry long
+        t.links = {k: v + "&pad=" + "x" * 300 for k, v in t.links.items()}
+    (msg,) = format_messages(trips, cfg)
+    assert len(msg) <= 4096 and "more" in msg
+    assert msg.count("<a ") == msg.count("</a>")
