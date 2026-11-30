@@ -67,3 +67,9 @@ pricing:
 
 rank:
   top_n: 5              # entries per Telegram sheet: (1) by flight price, (2) by flight + stay
+
+budget:
+  max_eur_pp: null      # e.g. 600 — per person, EUR. null = off (report sent as usual, nobody tagged)
+  price: total          # total = flight + stay | flight = flight only
+  mention: ""           # who to tag when a trip is under budget: "@username" or numeric user id
+                        # (env TELEGRAM_MENTION overrides this)

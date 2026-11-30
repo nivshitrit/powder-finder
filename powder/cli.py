@@ -74,6 +74,8 @@ def _load(args: argparse.Namespace) -> tuple[Config, list[Resort]]:
         g.cm, g.min_score = g.cm * f, g.min_score * f
         w.median_cm, w.prob_cm, w.min_score = w.median_cm * f, w.prob_cm * f, w.min_score * f
         log.warning("thresholds scaled by %s for testing", f)
+    if (b := getattr(args, "budget", None)) is not None:
+        cfg.budget.max_eur_pp = b
     return cfg, resorts
 
 
@@ -218,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     rn = sub.add_parser("run", help="full pipeline: forecast → score → gate → price → rank → Telegram")
     common(rn)
     rn.add_argument("--no-pricing", action="store_true", help="skip SerpApi/Duffel calls")
+    rn.add_argument(
+        "--budget", type=float, metavar="EUR", help="override budget.max_eur_pp (per person) for this run"
+    )
     rn.add_argument("--force", action="store_true", help="alert every triggered resort, ignoring dedupe")
     rn.set_defaults(func=cmd_run)
 

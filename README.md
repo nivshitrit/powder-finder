@@ -7,7 +7,11 @@ Telegram as two lists:
 1. **Sorted by flight price**: round trip, per person.
 2. **Sorted by flight + stay**: flight plus the cheapest group rental found via Google Hotels, per person.
 
-Snow decides which resorts appear. Price decides the order. There is no budget cap.
+Snow decides which resorts appear. Price decides the order. A budget never hides a resort, but it can ping you:
+set `budget.max_eur_pp` in `config.yaml` (per person, flight + stay by default; `null` = off) and `budget.mention`
+(`@username` or numeric user id, or the `TELEGRAM_MENTION` secret). When any priced trip is at or under the budget,
+the report opens with a 💰 line that tags you and lists those trips. Otherwise the report goes out as usual, with no tag.
+`run --budget 600` overrides it for one run.
 
 - **WATCH**: ensemble trend, 8–14 days out. Clear leave with the group.
 - **GO**: at least 2 of 3 deterministic models agree on ≥ 40 cm, 3–8 days out. Book.

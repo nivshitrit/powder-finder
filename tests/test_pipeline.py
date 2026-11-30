@@ -220,3 +220,39 @@ def test_searched_without_direct_flight_is_labelled(cfg):
     (one, _two) = format_messages([a, b], cfg)
     assert "No direct flight found" in one and "Obertauern" in one.split("No direct flight found")[1]
     assert "Not priced" not in one
+
+
+def test_no_budget_means_no_ping(cfg):
+    a = _trip(cfg, "gudauri", 40, flight_pp=100, night=50)
+    assert cfg.budget.max_eur_pp is None
+    one, _two = format_messages([a], cfg)
+    assert "budget" not in one and "💰" not in one
+
+
+def test_budget_pings_when_a_trip_is_under(cfg, monkeypatch):
+    monkeypatch.delenv("TELEGRAM_MENTION", raising=False)
+    a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # total 675
+    b = _trip(cfg, "verbier", 90, flight_pp=300, night=600)  # total 1350
+    cfg.budget.max_eur_pp = 700
+    cfg.budget.mention = "niv"
+    one, _two = format_messages([a, b], cfg)
+    head, ping = one.split("\n\n")[:2]
+    assert "POWDER GO" in head
+    assert ping.startswith("💰 @niv") and "Gudauri €675" in ping and "Verbier" not in ping
+
+    cfg.budget.price = "flight"  # both flights are under 700
+    one, _ = format_messages([a, b], cfg)
+    assert "2 trip(s)" in one and one.index("Verbier €300") < one.index("Gudauri €500")
+
+    monkeypatch.setenv("TELEGRAM_MENTION", "12345")
+    one, _ = format_messages([a, b], cfg)
+    assert 'href="tg://user?id=12345"' in one
+
+
+def test_budget_not_crossed_sends_report_without_tag(cfg):
+    a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # total 675
+    c = _trip(cfg, "chamonix", 70, flight_pp=200)  # no stay -> no total, can't be under a total budget
+    cfg.budget.max_eur_pp = 600
+    cfg.budget.mention = "@niv"
+    one, _two = format_messages([a, c], cfg)
+    assert "@niv" not in one and "budget" not in one and "Gudauri" in one

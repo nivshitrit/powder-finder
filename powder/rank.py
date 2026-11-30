@@ -91,3 +91,16 @@ def by_flight(trips: list[Trip]) -> list[Trip]:
 
 def by_total(trips: list[Trip]) -> list[Trip]:
     return sorted(trips, key=_by(lambda t: t.total_pp))
+
+
+def budget_price(t: Trip, cfg: Config) -> float | None:
+    return t.flight_pp if cfg.budget.price == "flight" else t.total_pp
+
+
+def under_budget(trips: list[Trip], cfg: Config) -> list[Trip]:
+    """Priced trips at or below budget.max_eur_pp, cheapest first. Empty when no budget is set."""
+    cap = cfg.budget.max_eur_pp
+    if cap is None:
+        return []
+    hits = [t for t in trips if (p := budget_price(t, cfg)) is not None and p <= cap]
+    return sorted(hits, key=lambda t: budget_price(t, cfg))

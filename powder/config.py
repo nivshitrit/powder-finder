@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -142,6 +143,15 @@ class RankCfg(BaseModel):
     top_n: int = 5  # entries per sheet (by flight / by flight + stay)
 
 
+class BudgetCfg(BaseModel):
+    # Per-person ceiling in EUR. None = no budget: the report is sent as usual, nobody is tagged.
+    max_eur_pp: float | None = None
+    price: Literal["total", "flight"] = "total"  # compare flight + stay, or flight alone
+    # Who to tag when a trip is under budget: "@username" or a numeric Telegram user id.
+    # Env TELEGRAM_MENTION overrides it (handy as a repo secret).
+    mention: str = ""
+
+
 class Config(BaseModel):
     group: GroupCfg = GroupCfg()
     forecast: ForecastCfg = ForecastCfg()
@@ -149,6 +159,7 @@ class Config(BaseModel):
     alerts: AlertCfg = AlertCfg()
     pricing: PricingCfg = PricingCfg()
     rank: RankCfg = RankCfg()
+    budget: BudgetCfg = BudgetCfg()
 
 
 def load_config(path: Path | str = ROOT / "config.yaml") -> Config:

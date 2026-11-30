@@ -9,7 +9,7 @@ import os
 import httpx
 
 from powder.config import Config
-from powder.rank import Trip, by_flight, by_total
+from powder.rank import Trip, budget_price, by_flight, by_total, under_budget
 from powder.score import DateScore
 
 log = logging.getLogger(__name__)
@@ -101,6 +101,30 @@ def unpriced_entry(t: Trip, cfg: Config) -> str:
     return f"• {_title(t)}\n   {_snow_line(t.ds, cfg)}\n   {_links(t, 'flights', 'airbnb', 'booking')}"
 
 
+def _mention(cfg: Config) -> str:
+    """Telegram tag that notifies the person: @username as text, numeric id as a tg:// link."""
+    who = (os.environ.get("TELEGRAM_MENTION") or cfg.budget.mention).strip()
+    if not who:
+        return ""
+    if who.lstrip("-").isdigit():
+        return f'<a href="tg://user?id={who}">🔔</a>'
+    return _e(who if who.startswith("@") else "@" + who)
+
+
+def budget_line(trips: list[Trip], cfg: Config) -> str:
+    """Ping line when any trip is under budget; empty otherwise (or when no budget is set)."""
+    hits = under_budget(trips, cfg)
+    if not hits:
+        return ""
+    what = "flight" if cfg.budget.price == "flight" else "flight + stay"
+    tag = _mention(cfg)
+    names = " · ".join(f"{_e(t.resort.name)} €{budget_price(t, cfg):.0f}" for t in hits)
+    return (
+        f"💰 {tag + ' ' if tag else ''}<b>{len(hits)} trip(s) under your €{cfg.budget.max_eur_pp:.0f} budget</b> "
+        f"<i>({what}, per person)</i>: {names}"
+    )
+
+
 def _fit(parts: list[str]) -> str:
     """Join parts; if too long, drop whole trailing entries (never cut inside an HTML tag)."""
     dropped = 0
@@ -128,7 +152,10 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
         : cfg.alerts.max_resorts_in_message
     ]
 
-    one = [head, f"✈️ <b>Sorted by flight price</b> · direct, per person, round trip · group of {cfg.group.size}"]
+    one = [head]
+    if ping := budget_line(trips, cfg):
+        one.append(ping)
+    one += [f"✈️ <b>Sorted by flight price</b> · direct, per person, round trip · group of {cfg.group.size}"]
     one += [flight_entry(i, t, cfg) for i, t in enumerate(flights, 1)]
     if no_direct:
         one.append(
