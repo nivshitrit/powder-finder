@@ -107,7 +107,9 @@ def test_serpapi_flights_parse_and_cache(chamonix, cfg):
     offers = cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
     assert len(seen) == len(cfg.pricing.flights.date_pairs)
     assert seen[0]["arrival_id"] == "GVA" and seen[0]["adults"] == "4" and seen[0]["type"] == "1"
-    assert offers[0].price_pp_eur == 250 and offers[0].stops == 1 and offers[0].destination == "GVA"
+    assert seen[0]["stops"] == "1", "SerpApi stops=1 means nonstop only"
+    # the cheaper 1-stop offer (via ATH) is dropped: direct flights only
+    assert [o.stops for o in offers] == [0, 0] and offers[0].price_pp_eur == 300
     cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
     assert len(seen) == 2, "second call must come from the price cache"
 
@@ -209,3 +211,12 @@ def test_long_message_drops_whole_entries(cfg):
     (msg,) = format_messages(trips, cfg)
     assert len(msg) <= 4096 and "more" in msg
     assert msg.count("<a ") == msg.count("</a>")
+
+
+def test_searched_without_direct_flight_is_labelled(cfg):
+    a = _trip(cfg, "gudauri", 40, flight_pp=250)
+    b = _trip(cfg, "obertauern", 60)
+    b.searched = True  # searched, nothing direct to SZG/MUC
+    (one, _two) = format_messages([a, b], cfg)
+    assert "No direct flight found" in one and "Obertauern" in one.split("No direct flight found")[1]
+    assert "Not priced" not in one

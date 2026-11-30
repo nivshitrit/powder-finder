@@ -123,12 +123,20 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
     head += " <i>(dry run)</i>" if dry_run else ""
 
     flights = [t for t in by_flight(trips) if t.flight_pp is not None][:n_max]
-    unpriced = [t for t in by_flight(trips) if t.flight_pp is None][: cfg.alerts.max_resorts_in_message]
+    no_direct = [t for t in by_flight(trips) if t.flight_pp is None and t.searched]
+    unpriced = [t for t in by_flight(trips) if t.flight_pp is None and not t.searched][
+        : cfg.alerts.max_resorts_in_message
+    ]
 
-    one = [head, f"✈️ <b>Sorted by flight price</b> · per person, round trip · group of {cfg.group.size}"]
+    one = [head, f"✈️ <b>Sorted by flight price</b> · direct, per person, round trip · group of {cfg.group.size}"]
     one += [flight_entry(i, t, cfg) for i, t in enumerate(flights, 1)]
+    if no_direct:
+        one.append(
+            "<b>No direct flight found</b>: "
+            + " · ".join(f"{_e(t.resort.name)} ({_a(t.links['flights'], 'search')})" for t in no_direct)
+        )
     if unpriced:
-        why = "WATCH, or beyond pricing.max_resorts_per_run" if flights else "set SERPAPI_KEY to get prices"
+        why = "WATCH, or beyond pricing.max_resorts_per_run" if flights or no_direct else "set SERPAPI_KEY to get prices"
         one.append(f"<b>Not priced</b> <i>({why})</i>")
         one += [unpriced_entry(t, cfg) for t in unpriced]
     if top_stage == "WATCH":

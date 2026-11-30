@@ -125,7 +125,9 @@ def _price_and_build(
                 len(stays),
                 min((s.price_per_night_eur for s in stays), default="—"),
             )
-        trips.append(build_trip(r, ds, flights, stays, cfg, reason=reasons.get(ds.resort_id, "")))
+        trip = build_trip(r, ds, flights, stays, cfg, reason=reasons.get(ds.resort_id, ""))
+        trip.searched = ds.resort_id in priced and flight_p is not None
+        trips.append(trip)
     return trips
 
 

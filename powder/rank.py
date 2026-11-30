@@ -36,6 +36,7 @@ class Trip:
     travel_hours: float = 0.0
     links: dict[str, str] = field(default_factory=dict)
     reason: str = ""  # why this resort alerted (new / WATCH→GO / score jump)
+    searched: bool = False  # flights were searched (so no flight_pp = no direct flight found)
 
 
 def build_trip(

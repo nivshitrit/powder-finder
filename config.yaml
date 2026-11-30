@@ -56,7 +56,7 @@ pricing:
       - [-1, 6]
       - [0, 6]
     price_is_total: true  # SerpApi docs don't say whether price covers all adults — verify once
-    max_stops: 1
+    max_stops: 0          # direct flights only
     currency: EUR
   lodging:
     enabled: true
