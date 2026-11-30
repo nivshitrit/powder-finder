@@ -44,7 +44,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - run: pip install .
+      - run: pip install -e .
 
       - name: Run Powder Chaser
         env:

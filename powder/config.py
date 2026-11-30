@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
-ROOT = Path(__file__).resolve().parent.parent
+# Project directory holding resorts.yaml / config.yaml / state.json. The current working directory
+# (the repo checkout), not the package location, which is site-packages on a non-editable install.
+ROOT = Path(os.environ.get("POWDER_ROOT") or Path.cwd()).resolve()
 
 
 # ---------------------------------------------------------------- resorts.yaml
