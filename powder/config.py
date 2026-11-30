@@ -102,6 +102,7 @@ class GoCfg(BaseModel):
     cm: float = 50
     min_models: int = 2
     min_score: float = 25
+    min_ens_ratio: float = 0.4  # ensemble median must be >= this share of cm (skipped if no ensemble)
 
 
 class AlertCfg(BaseModel):

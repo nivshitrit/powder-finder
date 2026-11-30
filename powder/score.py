@@ -169,7 +169,13 @@ def score_date(rf: ResortForecast, resort: Resort, arrival: date, today: date, c
 
 def stage_for(ds: DateScore, cfg: Config) -> str | None:
     go, watch = cfg.alerts.go, cfg.alerts.watch
-    if go.lead_min <= ds.lead <= go.lead_max and ds.models_over >= go.min_models and ds.score >= go.min_score:
+    ens_agrees = ds.ens_median is None or ds.ens_median >= go.min_ens_ratio * go.cm
+    if (
+        go.lead_min <= ds.lead <= go.lead_max
+        and ds.models_over >= go.min_models
+        and ds.score >= go.min_score
+        and ens_agrees
+    ):
         return "GO"
     if (
         watch.lead_min <= ds.lead <= watch.lead_max

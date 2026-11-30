@@ -18,7 +18,7 @@ def test_quiet_week_has_no_alerts(quiet, chamonix, cfg):
 
 
 def test_storm_triggers_go(quiet, chamonix, cfg):
-    ds = score_date(with_storm(quiet, STORM), chamonix, LEAD5, TODAY, cfg)
+    ds = score_date(with_storm(quiet, STORM, ensemble=True), chamonix, LEAD5, TODAY, cfg)
     assert ds.lead == 5
     assert all(v is not None and v >= cfg.alerts.go.cm for v in ds.det_cm.values()), ds.det_cm
     assert ds.models_over == 3
@@ -27,7 +27,7 @@ def test_storm_triggers_go(quiet, chamonix, cfg):
 
 
 def test_go_needs_two_models(quiet, chamonix, cfg):
-    rf = with_storm(quiet, STORM)
+    rf = with_storm(quiet, STORM, ensemble=True)
     for m in ("icon_seamless", "gfs_seamless"):  # only ECMWF sees the storm
         for i in STORM:
             rf.det[m].snow_mid[i] = 0.0
@@ -36,9 +36,17 @@ def test_go_needs_two_models(quiet, chamonix, cfg):
     assert ds.stage is None
 
 
+def test_go_needs_ensemble_to_agree(quiet, chamonix, cfg):
+    ds = score_date(with_storm(quiet, STORM), chamonix, LEAD5, TODAY, cfg)  # ensemble stays quiet
+    assert ds.models_over == 3 and ds.ens_median < cfg.alerts.go.min_ens_ratio * cfg.alerts.go.cm
+    assert ds.stage is None
+    ds = score_date(with_storm(quiet, STORM, ensemble=True), chamonix, LEAD5, TODAY, cfg)
+    assert ds.stage == "GO"
+
+
 def test_model_not_covering_core_is_ignored(quiet, chamonix, cfg):
     # D = today+8: core = days 5..9; ICON stops after day 6 -> excluded, not counted as 0 cm
-    ds = score_date(with_storm(quiet, {6: 25, 7: 25}), chamonix, TODAY + timedelta(days=8), TODAY, cfg)
+    ds = score_date(with_storm(quiet, {6: 25, 7: 25}, ensemble=True), chamonix, TODAY + timedelta(days=8), TODAY, cfg)
     assert ds.det_cm["icon_seamless"] is None
     assert ds.models_over == 2
     assert ds.stage == "GO"

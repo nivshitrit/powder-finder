@@ -14,7 +14,7 @@ the report opens with a 💰 line that tags you and lists those trips. Otherwise
 `run --budget 600` overrides it for one run.
 
 - **WATCH**: ensemble trend, 8–14 days out. Clear leave with the group.
-- **GO**: at least 2 of 3 deterministic models agree on ≥ 50 cm, 3–8 days out. Book.
+- **GO**: at least 2 of 3 deterministic models agree on ≥ 50 cm, and the ensemble median is ≥ 20 cm, 3–8 days out. Book.
 
 ```
 GitHub Actions cron (06:00 + 18:00 Israel, Nov–Apr)
@@ -71,7 +71,7 @@ All values are at **mid-mountain elevation**, so rain in the valley isn't mistak
   - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
   - thin base: projected snow depth at mid on day D < 50 cm. Models put snow depth on their own grid, which is often lower than mid-mountain, so the code takes the most generous model.
-- **GO**: at least 2 models with ≥ 50 cm, score ≥ 25, lead 3–8 days.
+- **GO**: at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.
 - **WATCH**: ensemble median ≥ 50 cm, P(≥ 40 cm) ≥ 60 %, score ≥ 25, lead 8–14 days.
 - A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
   ICON only reaches about 7 days, so GO at leads 6–8 effectively needs ECMWF and GFS to agree.

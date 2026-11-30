@@ -43,6 +43,7 @@ alerts:
     cm: 50
     min_models: 2       # >= 2 of 3 models with >= 50 cm
     min_score: 25
+    min_ens_ratio: 0.4  # ensemble median must be >= 40 % of cm (20 cm), so models can't GO alone
   realert_score_jump: 0.25
   same_storm_days: 3
   max_resorts_in_message: 8
