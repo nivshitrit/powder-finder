@@ -105,11 +105,14 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         resorts = [r for r in resorts if r.id in set(args.only.split(","))]
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     leads = args.lead or list(range(cfg.alerts.go.lead_min, 7))
+    if args.go_cm:  # try a threshold without editing config.yaml
+        cfg.alerts.go.cm = args.go_cm
+    truth_cm = args.truth_cm or cfg.alerts.go.cm
     go = cfg.alerts.go
 
     print(
         f"GO backtest {start}..{end}, {len(resorts)} resorts, leads {leads}; "
-        f"truth = window fresh >= {go.cm:.0f} cm (lead-0 model mean)\n"
+        f"GO at >= {go.cm:.0f} cm forecast; big storm = window fresh >= {truth_cm:.0f} cm (lead-0 model mean)\n"
     )
     totals = {L: {"hit": 0, "miss": 0, "fa": 0} for L in leads}
     events_out: list[str] = []
@@ -132,7 +135,7 @@ def cmd_backtest(args: argparse.Namespace) -> int:
                         fired[L].add(d)
             d += timedelta(days=1)
 
-        positives = {d for d, v in truth.items() if v >= go.cm}
+        positives = {d for d, v in truth.items() if v >= truth_cm}
         for L in leads:
             totals[L]["hit"] += len(positives & fired[L])
             totals[L]["miss"] += len(positives - fired[L])

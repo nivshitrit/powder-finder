@@ -7,7 +7,7 @@ from conftest import TODAY, with_storm
 from powder.score import best, candidate_dates, score_date, score_resort
 
 LEAD5 = TODAY + timedelta(days=5)  # D; window = days 2..10, core = days 2..6 (ICON covers 0..6)
-STORM = {3: 22.0, 4: 25.0}  # D-2, D-1: ~47 cm dump right before arrival
+STORM = {3: 30.0, 4: 30.0}  # D-2, D-1: ~60 cm dump right before arrival
 
 
 def test_quiet_week_has_no_alerts(quiet, chamonix, cfg):
@@ -20,7 +20,7 @@ def test_quiet_week_has_no_alerts(quiet, chamonix, cfg):
 def test_storm_triggers_go(quiet, chamonix, cfg):
     ds = score_date(with_storm(quiet, STORM), chamonix, LEAD5, TODAY, cfg)
     assert ds.lead == 5
-    assert all(v is not None and v >= 40 for v in ds.det_cm.values()), ds.det_cm
+    assert all(v is not None and v >= cfg.alerts.go.cm for v in ds.det_cm.values()), ds.det_cm
     assert ds.models_over == 3
     assert ds.rain_days == 0 and ds.wind_days == 0
     assert ds.stage == "GO"

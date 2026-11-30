@@ -14,7 +14,7 @@ the report opens with a 💰 line that tags you and lists those trips. Otherwise
 `run --budget 600` overrides it for one run.
 
 - **WATCH**: ensemble trend, 8–14 days out. Clear leave with the group.
-- **GO**: at least 2 of 3 deterministic models agree on ≥ 40 cm, 3–8 days out. Book.
+- **GO**: at least 2 of 3 deterministic models agree on ≥ 50 cm, 3–8 days out. Book.
 
 ```
 GitHub Actions cron (06:00 + 18:00 Israel, Nov–Apr)
@@ -71,8 +71,8 @@ All values are at **mid-mountain elevation**, so rain in the valley isn't mistak
   - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
   - thin base: projected snow depth at mid on day D < 50 cm. Models put snow depth on their own grid, which is often lower than mid-mountain, so the code takes the most generous model.
-- **GO**: at least 2 models with ≥ 40 cm, score ≥ 25, lead 3–8 days.
-- **WATCH**: ensemble median ≥ 40 cm, P(≥ 30 cm) ≥ 60 %, score ≥ 25, lead 8–14 days.
+- **GO**: at least 2 models with ≥ 50 cm, score ≥ 25, lead 3–8 days.
+- **WATCH**: ensemble median ≥ 50 cm, P(≥ 40 cm) ≥ 60 %, score ≥ 25, lead 8–14 days.
 - A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
   ICON only reaches about 7 days, so GO at leads 6–8 effectively needs ECMWF and GFS to agree.
 
@@ -93,17 +93,20 @@ alerts on a new storm, on WATCH → GO, or when the score rises ≥ 25 %. If Tel
 - Truth is the models' own lead-0 snowfall, not station data.
 - Rain, wind and base penalties aren't replayed.
 
-First run, 2025-26 season, all 24 resorts, default thresholds:
+Tuning on the 2025-26 season, all 24 resorts. A "big storm" means ≥ 60 cm actually fell in the window:
 
-| lead | POD (storms caught) | FAR (false alarms) |
+| GO fires at (2 models forecast) | big storms caught 3 days ahead | alerts where < 60 cm fell |
 |---|---|---|
-| 3 days | 47 % | 10 % |
-| 4 days | 35 % | 14 % |
-| 5 days | 21 % | 10 % |
-| 6 days | 2 % | 0 % |
+| 40 cm | 69 % | 45 % |
+| **50 cm (current)** | **54 %** | **29 %** |
+| 60 cm | 34 % | 15 % |
 
-The biggest dumps were caught 3–6 days ahead, such as Chamonix in February (~120 cm) and St Anton (~90 cm).
-Low false alarms with low POD mean the thresholds are conservative. Try `alerts.go.cm: 30` and re-run.
+The models underestimate the biggest dumps, so a 50 cm forecast is a better signal for 60 cm or more than a 60 cm forecast.
+Catch rates fall quickly beyond 4 days out. To try other values without editing the config:
+
+```bash
+python -m powder backtest --go-cm 50 --truth-cm 60
+```
 
 ## Open items
 

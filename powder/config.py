@@ -90,8 +90,8 @@ class ScoreCfg(BaseModel):
 class WatchCfg(BaseModel):
     lead_min: int = 8
     lead_max: int = 14
-    median_cm: float = 40
-    prob_cm: float = 30
+    median_cm: float = 50
+    prob_cm: float = 40
     prob_min: float = 0.6
     min_score: float = 25
 
@@ -99,7 +99,7 @@ class WatchCfg(BaseModel):
 class GoCfg(BaseModel):
     lead_min: int = 3
     lead_max: int = 8
-    cm: float = 40
+    cm: float = 50
     min_models: int = 2
     min_score: float = 25
 

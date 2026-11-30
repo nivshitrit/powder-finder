@@ -31,15 +31,17 @@ alerts:
   watch:                # ensemble trend, far out
     lead_min: 8
     lead_max: 14
-    median_cm: 40       # ensemble median fresh snow in window
-    prob_cm: 30
-    prob_min: 0.6       # P(fresh >= 30 cm) >= 60 %
+    median_cm: 50       # ensemble median fresh snow in window
+    prob_cm: 40
+    prob_min: 0.6       # P(fresh >= 40 cm) >= 60 %
     min_score: 25
   go:                   # deterministic models agree, close in
     lead_min: 3
     lead_max: 8
-    cm: 40
-    min_models: 2       # >= 2 of 3 models with >= 40 cm
+    # 2025-26 backtest (24 resorts), real storm = >= 60 cm fell. GO at 40 cm: caught 69 % at 3 days,
+    # 45 % of alerts got < 60 cm. At 50: 54 % / 29 %. At 60: 34 % / 15 %.
+    cm: 50
+    min_models: 2       # >= 2 of 3 models with >= 50 cm
     min_score: 25
   realert_score_jump: 0.25
   same_storm_days: 3

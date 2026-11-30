@@ -230,7 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     bt.add_argument("--start", default="2025-12-01")
     bt.add_argument("--end", default="2026-04-15")
     bt.add_argument("--only", help="comma-separated resort ids")
-    bt.add_argument("--lead", type=int, nargs="*", help="issue leads (days) to evaluate, default 3..7")
+    bt.add_argument("--lead", type=int, nargs="*", help="issue leads (days) to evaluate, default 3..6")
+    bt.add_argument("--go-cm", type=float, help="override alerts.go.cm")
+    bt.add_argument("--truth-cm", type=float, help="what counts as a real big storm (default: same as GO cm)")
     bt.set_defaults(func=_cmd_backtest)
 
     args = p.parse_args(argv)
