@@ -116,6 +116,15 @@ def _price_and_build(
         probe = build_trip(r, ds, flights, [], cfg)  # dates follow the chosen flight
         if ds.resort_id in priced and lodging_p:
             stays = stays_for_resort(lodging_p, r, probe.check_in, probe.check_out, cfg, st["price_cache"], now)
+        if ds.resort_id in priced and (flight_p or lodging_p):
+            log.info(
+                "priced %s: %d flight offers (cheapest €%s/pp), %d stays (cheapest €%s/night)",
+                r.id,
+                len(flights),
+                min((f.price_pp_eur for f in flights), default="—"),
+                len(stays),
+                min((s.price_per_night_eur for s in stays), default="—"),
+            )
         trips.append(build_trip(r, ds, flights, stays, cfg, reason=reasons.get(ds.resort_id, "")))
     return trips
 
@@ -153,23 +162,24 @@ def cmd_run(args: argparse.Namespace) -> int:
             cfg.score.stay_days,
         )
 
-        # 7 notify
+        # 7 notify — always keep a copy of what was (or would have been) sent
+        out = ROOT / "out"
+        out.mkdir(exist_ok=True)
+        (out / "chart.png").write_bytes(png)
+        (out / "message.html").write_text("\n\n<hr>\n\n".join(messages))
+        for i, msg in enumerate(messages, 1):
+            print(f"\n——— message {i} ———\n{msg}")
+
         tg = None if args.dry_run else Telegram.from_env()
         if tg:
             tg.send_photo(png, caption=messages[0].split("\n", 1)[0])
             for msg in messages:
                 tg.send_message(msg)
             mark_alerted(st, alerts, now)
-            print(f"\nsent Telegram alert for {len(alerts)} resort(s)")
+            print(f"\nsent Telegram alert ({len(messages)} messages) for {len(alerts)} resort(s)")
         else:
-            out = ROOT / "out"
-            out.mkdir(exist_ok=True)
-            (out / "chart.png").write_bytes(png)
-            (out / "message.html").write_text("\n\n<hr>\n\n".join(messages))
             why = "dry run" if args.dry_run else "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set"
-            print(f"\n[{why}] messages → out/message.html, chart → out/chart.png")
-            for i, msg in enumerate(messages, 1):
-                print(f"\n——— message {i} ———\n{msg}")
+            print(f"\n[{why}] not sent — messages in out/message.html, chart in out/chart.png")
             if not args.dry_run:
                 return 1  # a real run that can't notify should fail loudly in CI
 
