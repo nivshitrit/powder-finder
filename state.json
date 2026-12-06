@@ -1,8 +1,8 @@
 {
- "last_run": "2026-12-06T00:35+02:00",
+ "last_run": "2026-12-06T14:51+02:00",
  "price_cache": {
   "flights|serpapi|TLV|INN,MUC,ZRH|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "airlines": "SWISS",
@@ -10,7 +10,7 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 389.0,
+     "price_pp_eur": 417.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -21,7 +21,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 389.0,
+     "price_pp_eur": 417.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -32,7 +32,7 @@
      "duration_min": 250,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 406.0,
+     "price_pp_eur": 436.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -43,7 +43,7 @@
      "duration_min": 250,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 551.0,
+     "price_pp_eur": 533.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -51,56 +51,11 @@
    ]
   },
   "flights|serpapi|TLV|INN,MUC,ZRH|2026-12-11|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
-   "data": [
-    {
-     "airlines": "SWISS",
-     "destination": "ZRH",
-     "duration_min": 265,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-11",
-     "price_pp_eur": 393.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-17",
-     "stops": 0
-    },
-    {
-     "airlines": "Lufthansa",
-     "destination": "MUC",
-     "duration_min": 250,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-11",
-     "price_pp_eur": 416.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-17",
-     "stops": 0
-    },
-    {
-     "airlines": "SWISS",
-     "destination": "ZRH",
-     "duration_min": 260,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-11",
-     "price_pp_eur": 422.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-17",
-     "stops": 0
-    },
-    {
-     "airlines": "Lufthansa",
-     "destination": "MUC",
-     "duration_min": 250,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xNygAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-11",
-     "price_pp_eur": 460.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-17",
-     "stops": 0
-    }
-   ]
+   "at": "2026-12-06T14:51:03.316868+02:00",
+   "data": []
   },
   "flights|serpapi|TLV|ZRH|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "airlines": "SWISS",
@@ -108,7 +63,7 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xNygAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 393.0,
+     "price_pp_eur": 434.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -119,7 +74,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTEwKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xNygAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-10",
-     "price_pp_eur": 393.0,
+     "price_pp_eur": 434.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -127,15 +82,15 @@
    ]
   },
   "flights|serpapi|TLV|ZRH|2026-12-11|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "airlines": "SWISS",
      "destination": "ZRH",
-     "duration_min": 265,
+     "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xNygAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 393.0,
+     "price_pp_eur": 434.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -143,10 +98,10 @@
     {
      "airlines": "SWISS",
      "destination": "ZRH",
-     "duration_min": 260,
+     "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xNygAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 422.0,
+     "price_pp_eur": 434.0,
      "provider": "serpapi",
      "ret_date": "2026-12-17",
      "stops": 0
@@ -154,7 +109,7 @@
    ]
   },
   "lodging|andermatt|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "kind": "hotel",
@@ -179,9 +134,9 @@
     {
      "kind": "hotel",
      "km_from_lifts": 3.5,
-     "link": "https://www.freecancellations.com/search/F2cjQQFWH3cHV1BVXlkEEggLDxpjQl1K?lat=46.66645&lng=8.58801&language=de",
+     "link": "https://www.google.com/travel/search?q=Jupi%20H%C3%BCsli%20-%20Two-Bedroom%20House%20Andermatt",
      "name": "Jupi Hüsli - Two-Bedroom House",
-     "price_per_night_eur": 266.0,
+     "price_per_night_eur": 258.0,
      "rating": null,
      "reviews": null,
      "sleeps": null
@@ -189,7 +144,7 @@
    ]
   },
   "lodging|engelberg|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "kind": "vacation rental",
@@ -204,8 +159,8 @@
     {
      "kind": "vacation rental",
      "km_from_lifts": 1.6,
-     "link": "https://www.e-domizil.de/search/5460aeabb42f4?id=bbb5acdda3ef7857856c4d92b80e0050@f@s&adword=edom_gvf/DE/bbb5acdda3ef7857856c4d92b80e0050/ct=s/n-a/n-a/5460aeabb42f4&utm_source=gvf&ghf_acc=edom_gvf&gValidation=false",
-     "name": "Ferienwohnung Hostattstrasse 20 Appartement/Fewo 4-Bettwohnung",
+     "link": "https://www.hometogo.de/search/5460aeabb42f4?id=bbb5acdda3ef7857856c4d92b80e0050@f@s&adword=gvf/DE/bbb5acdda3ef7857856c4d92b80e0050/ct=s/n-a/n-a/5460aeabb42f4&utm_source=gvf&ghf_acc=gvf&gValidation=false",
+     "name": "Apartment Hostattstrasse 20 Appartement/Fewo 4-Bettwohnung",
      "price_per_night_eur": 179.0,
      "rating": 4.5,
      "reviews": 18,
@@ -224,23 +179,13 @@
    ]
   },
   "lodging|ischgl|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "kind": "vacation rental",
-     "km_from_lifts": 0.3,
-     "link": "https://direct.bookingandmore.com/accommodation/242922f4-db95-49b0-804a-45cbdf3d2b91?dbCodeSPId=ISC5DF54709-FD6B-4380-A9E5-050081E54FA9&productIds=E68C8355-5E9F-4BDC-98DE-8D67BE1DFD19&lang=en",
-     "name": "Jungmann - \"TOP 4\"/2 Bedrooms/eat-in kitchen/shower/bath/toilet",
-     "price_per_night_eur": 320.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
      "km_from_lifts": 0.9,
-     "link": "https://www.google.com/travel/search?q=Flat%20with%20sauna%20%7C%20Good%20for%20workation%20Ischgl",
-     "name": "Flat with sauna | Good for workation",
+     "link": "https://www.google.com/travel/search?q=Rental%20apartment%20with%20sauna%20%7C%20Good%20for%20workation%20Ischgl",
+     "name": "Rental apartment with sauna | Good for workation",
      "price_per_night_eur": 394.0,
      "rating": null,
      "reviews": null,
@@ -258,46 +203,81 @@
     }
    ]
   },
-  "lodging|st-anton|2026-12-10|2026-12-17|4": {
-   "at": "2026-12-06T00:35:20.743192+02:00",
+  "lodging|laax|2026-12-10|2026-12-17|4": {
+   "at": "2026-12-06T14:51:03.316868+02:00",
    "data": [
     {
      "kind": "vacation rental",
-     "km_from_lifts": 3.2,
-     "link": "https://www.google.com/travel/search?q=Appartement%20Untergand%20St.%20Anton%20am%20Arlberg",
-     "name": "Appartement Untergand",
-     "price_per_night_eur": 256.0,
+     "km_from_lifts": 3.9,
+     "link": "https://www.interhome.com/CH7017.711.1?partnerid=IH1000229&utm_source=google&utm_medium=hotelads&utm_content=ad&utm_campaign=",
+     "name": "Casa Marianne",
+     "price_per_night_eur": 184.0,
+     "rating": 4.45,
+     "reviews": 72,
+     "sleeps": 4
+    },
+    {
+     "kind": "vacation rental",
+     "km_from_lifts": 1.6,
+     "link": "https://www.e-domizil.de/search/5460aeab70cb6?id=22076d21128c20d0ac26fbca13429077@f@s&adword=edom_gvf/DE/22076d21128c20d0ac26fbca13429077/ct=s/n-a/n-a/5460aeab70cb6&utm_source=gvf&ghf_acc=edom_gvf&gValidation=false",
+     "name": "Ferienwohnung Curnera 9/4",
+     "price_per_night_eur": 195.0,
      "rating": null,
      "reviews": null,
      "sleeps": 4
     },
     {
      "kind": "vacation rental",
+     "km_from_lifts": 0.4,
+     "link": "https://www.booking.com/hotel/ch/casa-pigna.en-gb.html?aid=2068758&utm_source=seogooglelocal&utm_medium=description&utm_term=hotel-4495396&utm_campaign=en-gb&label=seogooglelocal-link-imagesaow-hotel-4495396_grp-0_gendate-20261202",
+     "name": "Casa Pignia",
+     "price_per_night_eur": 198.0,
+     "rating": 4.55,
+     "reviews": 30,
+     "sleeps": 5
+    }
+   ]
+  },
+  "lodging|st-anton|2026-12-10|2026-12-17|4": {
+   "at": "2026-12-06T14:51:03.316868+02:00",
+   "data": [
+    {
+     "kind": "hotel",
+     "km_from_lifts": 3.2,
+     "link": "https://www.google.com/travel/search?q=Appartement%20Untergand%20St.%20Anton%20am%20Arlberg",
+     "name": "Appartement Untergand",
+     "price_per_night_eur": 256.0,
+     "rating": null,
+     "reviews": null,
+     "sleeps": null
+    },
+    {
+     "kind": "hotel",
      "km_from_lifts": 1.1,
      "link": "https://www.google.com/travel/search?q=Haus%20Anton%20Schranz%20-%20Two-Bedroom%20Apartment%20with%20Balcony%20St.%20Anton%20am%20Arlberg",
      "name": "Haus Anton Schranz - Two-Bedroom Apartment with Balcony",
      "price_per_night_eur": 280.0,
-     "rating": 4.56,
-     "reviews": 35,
-     "sleeps": 4
+     "rating": null,
+     "reviews": null,
+     "sleeps": null
     },
     {
-     "kind": "vacation rental",
+     "kind": "hotel",
      "km_from_lifts": 1.4,
      "link": "https://www.google.com/travel/search?q=Jewel%20in%20the%20heart%20of%20St.%20Anton%21%20St.%20Anton%20am%20Arlberg",
      "name": "Jewel in the heart of St. Anton!",
      "price_per_night_eur": 320.0,
-     "rating": 4.74898,
-     "reviews": 98,
-     "sleeps": 4
+     "rating": null,
+     "reviews": null,
+     "sleeps": null
     }
    ]
   }
  },
  "storms": {
   "andermatt": {
-   "alerted_at": "2026-12-06T00:35+02:00",
-   "alerted_score": 47.8,
+   "alerted_at": "2026-12-06T14:51+02:00",
+   "alerted_score": 63.1,
    "alerted_stage": "GO",
    "arrival": "2026-12-11",
    "first_seen": "2026-12-06T00:35+02:00",
@@ -307,12 +287,18 @@
      "at": "2026-12-06T00:35+02:00",
      "score": 47.8,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-11",
+     "at": "2026-12-06T14:51+02:00",
+     "score": 63.1,
+     "stage": "GO"
     }
    ]
   },
   "engelberg": {
-   "alerted_at": "2026-12-06T00:35+02:00",
-   "alerted_score": 54.2,
+   "alerted_at": "2026-12-06T14:51+02:00",
+   "alerted_score": 70.2,
    "alerted_stage": "GO",
    "arrival": "2026-12-11",
    "first_seen": "2026-12-06T00:35+02:00",
@@ -321,6 +307,12 @@
      "arrival": "2026-12-11",
      "at": "2026-12-06T00:35+02:00",
      "score": 54.2,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-11",
+     "at": "2026-12-06T14:51+02:00",
+     "score": 70.2,
      "stage": "GO"
     }
    ]
@@ -337,6 +329,27 @@
      "at": "2026-12-06T00:35+02:00",
      "score": 44.2,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-11",
+     "at": "2026-12-06T14:51+02:00",
+     "score": 47.4,
+     "stage": "GO"
+    }
+   ]
+  },
+  "laax": {
+   "alerted_at": "2026-12-06T14:51+02:00",
+   "alerted_score": 53.9,
+   "alerted_stage": "GO",
+   "arrival": "2026-12-11",
+   "first_seen": "2026-12-06T14:51+02:00",
+   "history": [
+    {
+     "arrival": "2026-12-11",
+     "at": "2026-12-06T14:51+02:00",
+     "score": 53.9,
+     "stage": "GO"
     }
    ]
   },
@@ -351,6 +364,12 @@
      "arrival": "2026-12-11",
      "at": "2026-12-06T00:35+02:00",
      "score": 53.0,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-11",
+     "at": "2026-12-06T14:51+02:00",
+     "score": 56.2,
      "stage": "GO"
     }
    ]
