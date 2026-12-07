@@ -69,7 +69,7 @@ def _links(t: Trip, *keys: str) -> str:
 
 
 def flight_entry(i: int, t: Trip, cfg: Config) -> str:
-    lines = [f"<b>{i}.</b> {_title(t)}", "   " + _flight_line(t, cfg)]
+    lines = [f"<b>{i}.</b> {_title(t)} · <b>€{t.flight_pp:.0f}</b>", "   " + _flight_line(t, cfg)]
     lines.append("   " + _snow_line(t.ds, cfg))
     if w := _warnings(t.ds):
         lines.append("   " + w)
