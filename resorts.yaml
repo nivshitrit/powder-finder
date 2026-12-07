@@ -72,6 +72,50 @@ resorts:
     lift_pass_6d_eur: 340
     lodging_query: Avoriaz
 
+  - id: la-plagne
+    name: La Plagne (Paradiski)
+    country: FR
+    lat: 45.5070
+    lon: 6.6780
+    base_m: 1250
+    summit_m: 3250
+    mid_m: 2000
+    airports:
+      - {iata: GVA, transfer_hours: 2.5, transfer_eur_pp: 65}
+      - {iata: LYS, transfer_hours: 2.5, transfer_eur_pp: 65}
+    lift_pass_6d_eur: 350
+    lodging_query: La Plagne
+
+  - id: alpe-dhuez
+    name: Alpe d'Huez
+    country: FR
+    lat: 45.0910
+    lon: 6.0700
+    base_m: 1120
+    summit_m: 3330
+    mid_m: 2100
+    airports:
+      - {iata: LYS, transfer_hours: 2.0, transfer_eur_pp: 55}
+      - {iata: GNB, transfer_hours: 1.75, transfer_eur_pp: 45}
+      - {iata: GVA, transfer_hours: 3.0, transfer_eur_pp: 70}
+    lift_pass_6d_eur: 330
+    lodging_query: Alpe d'Huez
+
+  - id: la-grave
+    name: La Grave
+    country: FR
+    lat: 45.0456
+    lon: 6.3069
+    base_m: 1450
+    summit_m: 3550
+    mid_m: 2500
+    airports:
+      - {iata: LYS, transfer_hours: 2.75, transfer_eur_pp: 65}
+      - {iata: GNB, transfer_hours: 2.0, transfer_eur_pp: 55}
+      - {iata: TRN, transfer_hours: 2.5, transfer_eur_pp: 60}
+    lift_pass_6d_eur: 260
+    lodging_query: La Grave
+
   # ---------------------------------------------------------------- ZRH cluster
   - id: laax
     name: Laax
@@ -140,6 +184,21 @@ resorts:
       - {iata: MUC, transfer_hours: 3.0, transfer_eur_pp: 55}
     lift_pass_6d_eur: 410
     lodging_query: St. Anton am Arlberg
+
+  - id: lech-zurs
+    name: Lech Zürs am Arlberg
+    country: AT
+    lat: 47.2080
+    lon: 10.1420
+    base_m: 1450
+    summit_m: 2450
+    mid_m: 1950
+    airports:
+      - {iata: INN, transfer_hours: 1.5, transfer_eur_pp: 45}
+      - {iata: ZRH, transfer_hours: 2.25, transfer_eur_pp: 55}
+      - {iata: MUC, transfer_hours: 3.25, transfer_eur_pp: 55}
+    lift_pass_6d_eur: 410
+    lodging_query: Lech am Arlberg
 
   - id: ischgl
     name: Ischgl
@@ -285,6 +344,21 @@ resorts:
       - {iata: INN, transfer_hours: 2.5, transfer_eur_pp: 55}
     lift_pass_6d_eur: 400
     lodging_query: Arabba
+
+  - id: cortina
+    name: Cortina d'Ampezzo (Dolomiti Superski)
+    country: IT
+    lat: 46.5405
+    lon: 12.1357
+    base_m: 1224
+    summit_m: 2939
+    mid_m: 2100
+    airports:
+      - {iata: VCE, transfer_hours: 2.25, transfer_eur_pp: 50}
+      - {iata: TSF, transfer_hours: 2.0, transfer_eur_pp: 50}
+      - {iata: INN, transfer_hours: 2.75, transfer_eur_pp: 60}
+    lift_pass_6d_eur: 400
+    lodging_query: Cortina d'Ampezzo
 
   # --------------------------------------------------------------- BCN / TLS
   - id: grandvalira
