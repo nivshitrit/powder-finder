@@ -1,6 +1,6 @@
 # Powder Chaser
 
-Storm-triggered snowboard trip finder, TLV → Europe. Twice a day it checks forecasts for 24 resorts.
+Storm-triggered snowboard trip finder, TLV → Europe. Once a day it checks forecasts for 24 resorts.
 Only when a real storm is coming does it price flights and group lodging. It then sends the options to
 Telegram as two lists:
 
@@ -17,7 +17,7 @@ A resort alerts only when at least 2 of 3 deterministic models agree on ≥ 50 c
 3–8 days out. That's the only alert level: if it fires, book.
 
 ```
-GitHub Actions cron (06:00 + 18:00 Israel, Nov–Apr)
+GitHub Actions cron (06:00 Israel, Nov–Apr)
   └─ python -m powder run
        forecast → score → gate → flights → lodging → sort by price → Telegram
   └─ state.json committed back (dedupe + storm history + 12 h price cache)
