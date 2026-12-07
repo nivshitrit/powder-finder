@@ -6,6 +6,7 @@ import html
 import json
 import logging
 import os
+import re
 
 import httpx
 
@@ -16,6 +17,8 @@ from powder.score import DateScore
 log = logging.getLogger(__name__)
 API = "https://api.telegram.org/bot{token}/{method}"
 MAX_LEN = 4096
+# Booking links (flights / Airbnb / Booking / stay). Their URLs don't count toward Telegram's limit.
+SHOW_LINKS = True
 
 
 def _e(s: object) -> str:
@@ -23,6 +26,8 @@ def _e(s: object) -> str:
 
 
 def _a(url: str, text: str) -> str:
+    if not SHOW_LINKS:
+        return _e(text)
     return f'<a href="{html.escape(url)}">{_e(text)}</a>'
 
 
@@ -57,14 +62,16 @@ def _dm(iso: str) -> str:
 def _flight_line(t: Trip, cfg: Config) -> str:
     f = t.flight
     assert f is not None
-    stops = "direct" if f.stops == 0 else f"{f.stops} stop"
     dur = f" · {f.duration_min // 60}h{f.duration_min % 60:02d}" if f.duration_min else ""
-    return f"✈️ {cfg.group.origin}→{f.destination} {_dm(f.out_date)}-{_dm(f.ret_date)} · {stops}{dur}"
+    return f"✈️ {cfg.group.origin}→{f.destination} {_dm(f.out_date)}-{_dm(f.ret_date)}{dur}"
 
 
-def _links(t: Trip, *keys: str) -> str:
+def _links(t: Trip, *keys: str) -> list[str]:
+    """Indented 🔗 line as a one-item list, or [] while links are disabled."""
+    if not SHOW_LINKS:
+        return []
     names = {"flights": "flights", "stay": "stay", "airbnb": "Airbnb", "booking": "Booking"}
-    return "🔗 " + " · ".join(_a(t.links[k], names[k]) for k in keys if k in t.links)
+    return ["   🔗 " + " · ".join(_a(t.links[k], names[k]) for k in keys if k in t.links)]
 
 
 def flight_entry(i: int, t: Trip, cfg: Config) -> str:
@@ -73,7 +80,7 @@ def flight_entry(i: int, t: Trip, cfg: Config) -> str:
     if w := _warnings(t.ds):
         lines.append("   " + w)
     lines += _reason_line(t)
-    lines.append("   " + _links(t, "flights", "airbnb", "booking"))
+    lines += _links(t, "flights", "airbnb", "booking")
     return "\n".join(lines)
 
 
@@ -88,14 +95,14 @@ def total_entry(i: int, t: Trip, cfg: Config) -> str:
             f"   = ✈️ €{t.flight_pp:.0f} + 🏠 €{t.stay_pp:.0f} ({t.nights} nights)",
             f"   🏠 {_a(s.link, s.name)} · €{s.price_per_night_eur:.0f}/night{km}{rating}",
             *_reason_line(t),
-            "   " + _links(t, "flights", "airbnb", "booking"),
+            *_links(t, "flights", "airbnb", "booking"),
         ]
     )
 
 
 def unpriced_entry(t: Trip, cfg: Config) -> str:
     lines = [f"• {_title(t)}", "   " + _snow_line(t.ds, cfg), *_reason_line(t)]
-    return "\n".join(lines + ["   " + _links(t, "flights", "airbnb", "booking")])
+    return "\n".join(lines + _links(t, "flights", "airbnb", "booking"))
 
 
 def _mention(cfg: Config) -> str:
@@ -122,17 +129,23 @@ def budget_line(trips: list[Trip], cfg: Config) -> str:
     )
 
 
+def visible_len(text: str) -> int:
+    """Length as Telegram counts it: text after HTML parsing (tags and href URLs don't count)."""
+    return len(html.unescape(re.sub(r"<[^>]+>", "", text)))
+
+
 def split_message(text: str, limit: int = MAX_LEN) -> list[str]:
-    """Split a long message into Telegram-sized chunks at entry boundaries (blank lines), never inside an
+    """Split a long message into Telegram-sized chunks (by visible length) at entry boundaries (blank lines), never inside an
     entry or an HTML tag. An entry longer than the limit on its own is split at line breaks."""
     chunks: list[str] = []
     cur = ""
     for block in text.split("\n\n"):
-        pieces = [block] if len(block) <= limit else block.split("\n")
+        pieces = [block] if visible_len(block) <= limit else block.split("\n")
         sep = "\n\n"
         for piece in pieces:
-            piece = piece[:limit]  # last resort for a single absurdly long line
-            if cur and len(cur) + len(sep) + len(piece) > limit:
+            if visible_len(piece) > limit:  # last resort for a single absurdly long line
+                piece = _e(html.unescape(re.sub(r"<[^>]+>", "", piece))[:limit])
+            if cur and visible_len(cur) + len(sep) + visible_len(piece) > limit:
                 chunks.append(cur)
                 cur = ""
             cur = f"{cur}{sep}{piece}" if cur else piece
@@ -144,10 +157,8 @@ def split_message(text: str, limit: int = MAX_LEN) -> list[str]:
 
 
 def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> list[str]:
-    """Two messages: (1) trips by flight price, (2) trips by flight + stay. (2) only when anything is priced."""
+    """Two messages, lists only (no header): (1) trips by flight price, (2) trips by flight + stay. (2) only when anything is priced."""
     n_max = cfg.rank.top_n
-    head = "🚨 <b>POWDER ALERT</b> — book now"
-    head += " <i>(dry run)</i>" if dry_run else ""
 
     flights = [t for t in by_flight(trips) if t.flight_pp is not None][:n_max]
     no_direct = [t for t in by_flight(trips) if t.flight_pp is None and t.searched]
@@ -155,15 +166,17 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
         : cfg.alerts.max_resorts_in_message
     ]
 
-    one = [head]
+    one = []
     if ping := budget_line(trips, cfg):
         one.append(ping)
-    one += [f"✈️ <b>Sorted by flight price</b> · direct, per person, round trip · group of {cfg.group.size}"]
     one += [flight_entry(i, t, cfg) for i, t in enumerate(flights, 1)]
     if no_direct:
         one.append(
             "<b>No direct flight found</b>: "
-            + " · ".join(f"{_e(t.resort.name)} ({_a(t.links['flights'], 'search')})" for t in no_direct)
+            + " · ".join(
+                f"{_e(t.resort.name)} ({_a(t.links['flights'], 'search')})" if SHOW_LINKS else _e(t.resort.name)
+                for t in no_direct
+            )
         )
     if unpriced:
         why = "beyond pricing.max_resorts_per_run" if flights or no_direct else "set SERPAPI_KEY to get prices"
@@ -173,14 +186,16 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
 
     if flights:
         totals = [t for t in by_total(trips) if t.total_pp is not None][:n_max]
-        two = [f"🏠 <b>Sorted by flight + stay</b> · per person · cheapest Google Hotels rental for {cfg.group.size}"]
+        two = ["🏠 <b>Flight + stay</b>"]
         two += [total_entry(i, t, cfg) for i, t in enumerate(totals, 1)]
         no_stay = [t for t in flights if t.total_pp is None]
         if no_stay:
             two.append(
-                "<b>No stay priced</b> — check the links: "
+                "<b>No stay priced</b>: "
                 + " · ".join(
                     f"{_e(t.resort.name)} ({_a(t.links['airbnb'], 'Airbnb')}, {_a(t.links['booking'], 'Booking')})"
+                    if SHOW_LINKS
+                    else _e(t.resort.name)
                     for t in no_stay
                 )
             )

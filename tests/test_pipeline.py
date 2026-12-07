@@ -200,20 +200,29 @@ def test_state_json_is_valid():
 
 
 def test_long_message_is_split_not_truncated(cfg):
-    from powder.notify import split_message
+    from powder.notify import split_message, visible_len
 
     trips = [_trip(cfg, r, 50) for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
                                                         "chamonix", "avoriaz", "ischgl", "solden", "livigno"]]
     cfg.alerts.max_resorts_in_message = 10
-    for t in trips:  # make every entry long
-        t.links = {k: v + "&pad=" + "x" * 300 for k, v in t.links.items()}
+    for t in trips:  # make every entry long (visible text; link URLs don't count)
+        t.reason = "x" * 500
     (msg,) = format_messages(trips, cfg)
-    assert len(msg) > 4096 and "more" not in msg
+    assert visible_len(msg) > 4096 and "more" not in msg
     assert all(t.resort.name in msg for t in trips)  # every resort kept
     chunks = split_message(msg)
     assert len(chunks) > 1
     for c in chunks:
-        assert len(c) <= 4096 and c.count("<a ") == c.count("</a>")
+        assert visible_len(c) <= 4096 and c.count("<a ") == c.count("</a>")
+
+
+def test_link_urls_do_not_count_toward_limit():
+    from powder.notify import split_message, visible_len
+
+    entry = '<b>1.</b> <a href="https://example.com/?q=' + "x" * 3000 + '">flights</a> &amp; more'
+    assert visible_len(entry) == len("1. flights & more")
+    text = "\n\n".join([entry] * 3)  # ~9000 raw chars, tiny visible text
+    assert split_message(text) == [text]
 
 
 def test_searched_without_direct_flight_is_labelled(cfg):
@@ -239,8 +248,8 @@ def test_budget_pings_when_a_trip_is_under(cfg, monkeypatch):
     cfg.budget.max_eur_pp = 700
     cfg.budget.mention = "niv"
     one, _two = format_messages([a, b], cfg)
-    head, ping = one.split("\n\n")[:2]
-    assert "POWDER ALERT" in head
+    ping = one.split("\n\n")[0]
+    assert "POWDER ALERT" not in one
     assert ping.startswith("💰 @niv") and "Gudauri €675" in ping and "Verbier" not in ping
 
     cfg.budget.price = "flight"  # both flights are under 700
