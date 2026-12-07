@@ -2,9 +2,9 @@ name: powder
 
 on:
   schedule:
-    # Once a day, 14:00 Israel time in winter (IST = UTC+2), Nov–Apr only.
+    # Once a day, 06:00 Israel time in winter (IST = UTC+2), Nov–Apr only.
     # GitHub cron is UTC and can start hours late under load.
-    - cron: "0 12 * 11,12,1,2,3,4 *"
+    - cron: "0 4 * 11,12,1,2,3,4 *"
   workflow_dispatch:
     inputs:
       dry_run:
