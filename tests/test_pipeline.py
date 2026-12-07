@@ -34,15 +34,11 @@ def test_dedupe_lifecycle(tmp_path, cfg):
     st = load_state(tmp_path / "missing.json")
     run = lambda *bests: update_storms(st, list(bests), NOW, cfg)  # noqa: E731
 
-    a = run(ds(stage="WATCH", lead=10, score=40))
+    a = run(ds(lead=6, score=45))
     assert [r for _, r in a] == ["new"]
     mark_alerted(st, a, NOW)
 
-    assert run(ds(stage="WATCH", lead=9, score=45)) == []  # same storm, small change
-    a = run(ds(stage="GO", lead=8, score=45))  # 2 days shift = same storm, stage upgrade
-    assert [r for _, r in a] == ["WATCH→GO"]
-    mark_alerted(st, a, NOW)
-
+    assert run(ds(lead=8, score=48)) == []  # 2 days shift = same storm, small change
     assert run(ds(stage="GO", lead=8, score=55)) == []  # +22 %: below the 25 % re-alert jump
     a = run(ds(stage="GO", lead=8, score=57))
     assert a and a[0][1].startswith("score")
@@ -161,7 +157,7 @@ def test_two_sheets_sorted_by_price(cfg):
     a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # flight 500, total 500+175=675
     b = _trip(cfg, "verbier", 90, flight_pp=300, night=600)  # flight 300, total 300+1050=1350
     c = _trip(cfg, "chamonix", 70, flight_pp=400)  # no stay found
-    d = _trip(cfg, "laax", 99, stage="WATCH")  # not priced
+    d = _trip(cfg, "laax", 99)  # not priced
     trips = [a, b, c, d]
     assert a.total_pp == 500 + round(100 * 7 / 4)
     assert c.total_pp is None and d.flight_pp is None
@@ -172,6 +168,7 @@ def test_two_sheets_sorted_by_price(cfg):
     one, two = format_messages(trips, cfg)
     assert one.index("Verbier") < one.index("Chamonix") < one.index("Gudauri") < one.index("Not priced")
     assert "Laax" in one.split("Not priced")[1]
+    assert "GO" not in one + two and "WATCH" not in one + two
     assert "<b>€300</b>" in one
     assert two.index("Gudauri") < two.index("Verbier")
     assert "<b>1. €675</b>" in two and "No stay priced" in two and "Chamonix" in two
@@ -203,7 +200,7 @@ def test_state_json_is_valid():
 
 
 def test_long_message_drops_whole_entries(cfg):
-    trips = [_trip(cfg, r, 50, stage="WATCH") for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
+    trips = [_trip(cfg, r, 50) for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
                                                         "chamonix", "avoriaz", "ischgl", "solden", "livigno"]]
     cfg.alerts.max_resorts_in_message = 10
     for t in trips:  # make every entry long
@@ -237,7 +234,7 @@ def test_budget_pings_when_a_trip_is_under(cfg, monkeypatch):
     cfg.budget.mention = "niv"
     one, _two = format_messages([a, b], cfg)
     head, ping = one.split("\n\n")[:2]
-    assert "POWDER GO" in head
+    assert "POWDER ALERT" in head
     assert ping.startswith("💰 @niv") and "Gudauri €675" in ping and "Verbier" not in ping
 
     cfg.budget.price = "flight"  # both flights are under 700

@@ -89,9 +89,8 @@ def render(
                     fontweight="bold" if i else "normal",
                 )
 
-        stage = f"{ds.stage}  " if ds.stage else ""
         ax.set_title(
-            f"{stage}{name} — arrive {ds.arrival:%a %d %b} · ~{ds.snow_cm:.0f} cm in window",
+            f"{name} — arrive {ds.arrival:%a %d %b} · ~{ds.snow_cm:.0f} cm in window",
             loc="left",
             fontsize=10,
             color=TEXT,

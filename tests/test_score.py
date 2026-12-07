@@ -86,26 +86,12 @@ def test_thin_base_penalises(quiet, chamonix, cfg):
     assert ds.base_factor == cfg.score.thin_base_factor
 
 
-def test_watch_from_ensemble(quiet, chamonix, cfg):
-    d10 = TODAY + timedelta(days=10)  # window days 7..15, core 7..11 (ECMWF ENS covers 0..14)
-    ds = score_date(with_storm(quiet, {8: 25, 9: 25}, ensemble=True), chamonix, d10, TODAY, cfg)
-    assert ds.ens_members == 82
-    assert ds.ens_median >= 40 and ds.ens_prob >= 0.6
-    assert ds.stage == "WATCH"
+def test_only_go_window_is_scored(quiet, chamonix, cfg):
+    scores = score_resort(quiet, chamonix, TODAY, cfg)
+    assert [s.lead for s in scores] == list(range(cfg.alerts.go.lead_min, cfg.alerts.go.lead_max + 1))
 
 
-def test_watch_needs_probability(quiet, chamonix, cfg):
-    d10 = TODAY + timedelta(days=10)
-    rf = with_storm(quiet, {8: 25, 9: 25}, ensemble=True)
-    for m in rf.ens[: len(rf.ens) // 2 + 5]:  # >half the members see nothing
-        for i in (8, 9):
-            m[i] = 0.0
-    ds = score_date(rf, chamonix, d10, TODAY, cfg)
-    assert ds.ens_prob < 0.6
-    assert ds.stage is None
-
-
-def test_best_prefers_go_over_bigger_watch(quiet, chamonix, cfg):
+def test_best_prefers_go(quiet, chamonix, cfg):
     rf = with_storm(quiet, {**STORM, 9: 40, 10: 40}, ensemble=True)
     scores = score_resort(rf, chamonix, TODAY, cfg)
     b = best(scores)

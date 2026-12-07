@@ -88,15 +88,6 @@ class ScoreCfg(BaseModel):
         return self
 
 
-class WatchCfg(BaseModel):
-    lead_min: int = 8
-    lead_max: int = 14
-    median_cm: float = 50
-    prob_cm: float = 40
-    prob_min: float = 0.6
-    min_score: float = 25
-
-
 class GoCfg(BaseModel):
     lead_min: int = 3
     lead_max: int = 8
@@ -107,7 +98,6 @@ class GoCfg(BaseModel):
 
 
 class AlertCfg(BaseModel):
-    watch: WatchCfg = WatchCfg()
     go: GoCfg = GoCfg()
     realert_score_jump: float = 0.25  # re-alert if score grows by >= 25 %
     same_storm_days: int = 3  # best arrival date within +-N days = same storm
@@ -133,7 +123,6 @@ class LodgingCfg(BaseModel):
 
 
 class PricingCfg(BaseModel):
-    stages: list[str] = ["GO"]  # which stages trigger paid API calls
     max_resorts_per_run: int = 5
     cache_hours: int = 12
     flights: FlightsCfg = FlightsCfg()

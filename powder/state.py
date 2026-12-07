@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from powder.config import ROOT, Config
-from powder.score import STAGE_RANK, DateScore
+from powder.score import DateScore
 
 STATE_PATH = ROOT / "state.json"
 HISTORY_MAX = 40
@@ -51,7 +51,7 @@ def update_storms(
     """Track each resort's storm; return [(score, reason)] for those that should alert now.
 
     A resort's best date within +-same_storm_days of the stored arrival is the same storm.
-    Alert on: new storm, WATCH -> GO, or score up >= realert_score_jump since the last alert.
+    Alert on: new storm, storm newly passing the gate, or score up >= realert_score_jump since the last alert.
     """
     al = cfg.alerts
     alerts: list[tuple[DateScore, str]] = []
@@ -77,12 +77,10 @@ def update_storms(
             }
             st["storms"][ds.resort_id] = rec
             reason = "new"
-        elif STAGE_RANK[ds.stage] > STAGE_RANK[rec["alerted_stage"]]:
-            reason = f"{rec['alerted_stage'] or 'none'}→{ds.stage}"
-        elif rec["alerted_score"] and ds.score >= rec["alerted_score"] * (1 + al.realert_score_jump):
-            reason = f"score {rec['alerted_score']:.0f}→{ds.score:.0f}"
         elif rec["alerted_stage"] is None:
             reason = "new"
+        elif rec["alerted_score"] and ds.score >= rec["alerted_score"] * (1 + al.realert_score_jump):
+            reason = f"score {rec['alerted_score']:.0f}→{ds.score:.0f}"
         else:
             reason = ""
 

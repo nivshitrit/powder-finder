@@ -1,4 +1,4 @@
-"""Storm scoring per resort x candidate arrival date, and WATCH / GO staging.
+"""Storm scoring per resort x candidate arrival date, and the GO gate.
 
 Window for arrival date D (first ski day) with a 6-day stay: [D-3, D+5].
 A model / ensemble member only counts for a date if it covers the *core* of the window,
@@ -18,7 +18,7 @@ from powder.forecast import ResortForecast, Series
 CORE_DAYS_AFTER = 1  # core window = [D - days_before, D + 1]
 SNOWLINE_BELOW_FREEZING_M = 300  # snow usually turns to rain ~300 m below the 0 °C level
 
-STAGE_RANK = {"GO": 2, "WATCH": 1, None: 0}
+STAGE_RANK = {"GO": 1, None: 0}
 
 
 @dataclass
@@ -30,10 +30,9 @@ class DateScore:
     ens_median: float | None = None
     ens_p10: float | None = None
     ens_p90: float | None = None
-    ens_prob: float | None = None  # P(fresh >= watch.prob_cm)
     ens_members: int = 0
     summit_cm: float | None = None
-    snow_cm: float = 0.0  # best estimate of fresh snow in window (det mean close in, ens median far out)
+    snow_cm: float = 0.0  # best estimate of fresh snow in window (deterministic mean)
     weighted_cm: float = 0.0
     rain_days: int = 0
     wind_days: int = 0
@@ -119,18 +118,14 @@ def score_date(rf: ResortForecast, resort: Resort, arrival: date, today: date, c
         ds.ens_median = round(statistics.median(ens_raw), 1)
         ds.ens_p10 = round(_quantile(ens_raw, 0.1), 1)
         ds.ens_p90 = round(_quantile(ens_raw, 0.9), 1)
-        ds.ens_prob = round(sum(1 for x in ens_raw if x >= al.watch.prob_cm) / len(ens_raw), 2)
 
-    # best estimate: deterministic consensus close in, ensemble median further out
-    if ds.lead <= al.go.lead_max and det_raw:
+    # best estimate: deterministic consensus, ensemble median as a fallback
+    if det_raw:
         ds.snow_cm = statistics.mean(det_raw)
         ds.weighted_cm = statistics.mean(det_weighted)
     elif ens_raw:
         ds.snow_cm = statistics.median(ens_raw)
         ds.weighted_cm = statistics.median(ens_wtd)
-    elif det_raw:
-        ds.snow_cm = statistics.mean(det_raw)
-        ds.weighted_cm = statistics.mean(det_weighted)
 
     # penalties (deterministic consensus per day)
     for k in range(sc.days_before + sc.stay_days):
@@ -168,7 +163,7 @@ def score_date(rf: ResortForecast, resort: Resort, arrival: date, today: date, c
 
 
 def stage_for(ds: DateScore, cfg: Config) -> str | None:
-    go, watch = cfg.alerts.go, cfg.alerts.watch
+    go = cfg.alerts.go
     ens_agrees = ds.ens_median is None or ds.ens_median >= go.min_ens_ratio * go.cm
     if (
         go.lead_min <= ds.lead <= go.lead_max
@@ -177,22 +172,12 @@ def stage_for(ds: DateScore, cfg: Config) -> str | None:
         and ens_agrees
     ):
         return "GO"
-    if (
-        watch.lead_min <= ds.lead <= watch.lead_max
-        and ds.ens_median is not None
-        and ds.ens_prob is not None
-        and ds.ens_median >= watch.median_cm
-        and ds.ens_prob >= watch.prob_min
-        and ds.score >= watch.min_score
-    ):
-        return "WATCH"
     return None
 
 
 def candidate_dates(today: date, cfg: Config) -> list[date]:
-    lo = min(cfg.alerts.go.lead_min, cfg.alerts.watch.lead_min)
-    hi = max(cfg.alerts.go.lead_max, cfg.alerts.watch.lead_max)
-    return [today + timedelta(days=n) for n in range(lo, hi + 1)]
+    go = cfg.alerts.go
+    return [today + timedelta(days=n) for n in range(go.lead_min, go.lead_max + 1)]
 
 
 def score_resort(rf: ResortForecast, resort: Resort, today: date, cfg: Config) -> list[DateScore]:
@@ -200,5 +185,5 @@ def score_resort(rf: ResortForecast, resort: Resort, today: date, cfg: Config) -
 
 
 def best(scores: list[DateScore]) -> DateScore:
-    """Highest stage first, then highest score."""
+    """Passing dates first, then highest score."""
     return max(scores, key=lambda s: (STAGE_RANK[s.stage], s.score))

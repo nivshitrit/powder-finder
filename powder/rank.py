@@ -1,6 +1,6 @@
 """Turn triggered resorts into trips and order them by price.
 
-Snow decides *which* resorts appear (WATCH/GO gate); price decides the order:
+Snow decides *which* resorts appear (snow gate); price decides the order:
   - sheet 1: by flight price per person
   - sheet 2: by flight + cheapest stay per person
 Trips without a price go to the bottom of a sheet, best snow first.
@@ -35,7 +35,7 @@ class Trip:
     extras_pp: dict[str, float] = field(default_factory=dict)  # transfer, lift pass (info only)
     travel_hours: float = 0.0
     links: dict[str, str] = field(default_factory=dict)
-    reason: str = ""  # why this resort alerted (new / WATCH→GO / score jump)
+    reason: str = ""  # why this resort alerted (new / score jump)
     searched: bool = False  # flights were searched (so no flight_pp = no direct flight found)
 
 

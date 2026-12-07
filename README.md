@@ -13,8 +13,8 @@ set `budget.max_eur_pp` in `config.yaml` (per person, flight + stay by default; 
 the report opens with a 💰 line that tags you and lists those trips. Otherwise the report goes out as usual, with no tag.
 `run --budget 600` overrides it for one run.
 
-- **WATCH**: ensemble trend, 8–14 days out. Clear leave with the group.
-- **GO**: at least 2 of 3 deterministic models agree on ≥ 50 cm, and the ensemble median is ≥ 20 cm, 3–8 days out. Book.
+A resort alerts only when at least 2 of 3 deterministic models agree on ≥ 50 cm and the ensemble median is ≥ 20 cm,
+3–8 days out. That's the only alert level: if it fires, book.
 
 ```
 GitHub Actions cron (06:00 + 18:00 Israel, Nov–Apr)
@@ -42,7 +42,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
    message. `https://api.telegram.org/bot<TOKEN>/getUpdates` then shows the `chat.id`. Group ids are negative.
 2. **SerpApi** ([serpapi.com](https://serpapi.com)): the free plan currently gives 250 searches/month, and only
    successful searches count. Each priced resort costs about 3 searches: 2 date pairs for flights plus 1 for lodging.
-   Up to `pricing.max_resorts_per_run` (5) GO resorts are priced per alert, and results are cached for 12 h.
+   Up to `pricing.max_resorts_per_run` (5) alerting resorts are priced per alert, and results are cached for 12 h.
 3. **Repo secrets**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SERPAPI_KEY`. `DUFFEL_TOKEN` is optional,
    for `pricing.flights.provider: duffel`.
 4. **End-to-end test**: Actions → *powder* → *Run workflow*, with `lower_thresholds = 0.2`. A Telegram
@@ -56,10 +56,10 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 | `config.yaml` | Everything the group might tune: group size, thresholds, penalties, pricing limits. **Group size (4) is a placeholder.** |
 | `state.json` | Written by the workflow. Delete a resort's entry to make it alert again. |
 | `powder/forecast.py` | Open-Meteo client. Three batched calls cover all resorts. Disk cache in `.cache/`. |
-| `powder/score.py` | Window sums, penalties, WATCH/GO staging. |
+| `powder/score.py` | Window sums, penalties, the alert gate (`alerts.go`). |
 | `powder/flights.py` · `lodging.py` | SerpApi / Duffel adapters, price cache, Airbnb / Booking / Google Flights deep links. |
 | `powder/rank.py` · `notify.py` · `chart.py` | Trip prices and the two sort orders, Telegram messages, PNG chart. |
-| `powder/backtest.py` | Replays the GO rule using Open-Meteo's previous-runs archive. |
+| `powder/backtest.py` | Replays the alert rule using Open-Meteo's previous-runs archive. |
 
 ## How scoring works
 
@@ -71,31 +71,30 @@ All values are at **mid-mountain elevation**, so rain in the valley isn't mistak
   - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
   - thin base: projected snow depth at mid on day D < 50 cm. Models put snow depth on their own grid, which is often lower than mid-mountain, so the code takes the most generous model.
-- **GO**: at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.
-- **WATCH**: ensemble median ≥ 50 cm, P(≥ 40 cm) ≥ 60 %, score ≥ 25, lead 8–14 days.
+- **alert** (`alerts.go` in the config): at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.
 - A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
-  ICON only reaches about 7 days, so GO at leads 6–8 effectively needs ECMWF and GFS to agree.
+  ICON only reaches about 7 days, so alerts at leads 6–8 effectively needs ECMWF and GFS to agree.
 
 **Dedupe**: each resort tracks one storm, and a best arrival date within ±3 days counts as the same storm. It
-alerts on a new storm, on WATCH → GO, or when the score rises ≥ 25 %. If Telegram fails, the alert retries on the next run.
+alerts on a new storm, or when the score rises ≥ 25 %. If Telegram fails, the alert retries on the next run.
 
 **Models** (all Open-Meteo, free, no key):
 - Deterministic: `ecmwf_ifs` (HRES 9 km, 15 days), `icon_seamless` (~7 days), `gfs_seamless` (16 days).
-- Ensembles: `ecmwf_ifs025` (51 members, 15 days) plus `gfs05` (31 members, 16 days), pooled. The 0.25° GEFS only reaches 10 days, too short for WATCH.
+- Ensembles: `ecmwf_ifs025` (51 members, 15 days) plus `gfs05` (31 members, 16 days), pooled. Used only as a sanity check on the deterministic models.
 
 ## Backtest
 
 `backtest` rebuilds, for every issue day of a past season, the forecast that existed then
-(`snowfall_previous_dayN`). It reports whether GO fired before the storms that actually came. Caveats:
+(`snowfall_previous_dayN`). It reports whether the alert fired before the storms that actually came. Caveats:
 
 - Open-Meteo archives leads 1–7 only. Leads ≥ 7 can't be tested, and ICON's archive stops at about 5 days.
-- No ensembles are archived, so WATCH isn't backtested.
+- No ensembles are archived, so the ensemble check isn't replayed.
 - Truth is the models' own lead-0 snowfall, not station data.
 - Rain, wind and base penalties aren't replayed.
 
 Tuning on the 2025-26 season, all 24 resorts. A "big storm" means ≥ 60 cm actually fell in the window:
 
-| GO fires at (2 models forecast) | big storms caught 3 days ahead | alerts where < 60 cm fell |
+| Alert fires at (2 models forecast) | big storms caught 3 days ahead | alerts where < 60 cm fell |
 |---|---|---|
 | 40 cm | 69 % | 45 % |
 | **50 cm (current)** | **54 %** | **29 %** |

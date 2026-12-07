@@ -7,7 +7,7 @@ lead 7 count as 0 (as in live scoring). "Truth" is the mean of the models' lead-
 (the most recent run for each hour) — model snow, not station data, but consistent with what
 the alerts are built on.
 
-Ensembles are not archived, so WATCH cannot be backtested this way; only GO is evaluated.
+Ensembles are not archived, so the ensemble check is skipped in the replay.
 """
 
 from __future__ import annotations

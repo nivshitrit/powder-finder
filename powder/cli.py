@@ -40,9 +40,9 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
     models = cfg.forecast.deterministic_models
     short = {m: m.split("_")[0][:5] for m in models}
     head = (
-        f"{'resort':<30} {'arrive':<10} {'lead':>4}  {'stage':<5} {'score':>5}  {'fresh':>5}  "
+        f"{'resort':<30} {'arrive':<10} {'lead':>4}  {'alert':<5} {'score':>5}  {'fresh':>5}  "
         + " ".join(f"{short[m]:>5}" for m in models)
-        + f"  {'ens50':>5} {'p10-p90':>9} {'P≥' + str(int(cfg.alerts.watch.prob_cm)):>5}  {'summit':>6}"
+        + f"  {'ens50':>5} {'p10-p90':>9}  {'summit':>6}"
         + f"  {'rain':>4} {'wind':>4} {'base':>5}"
     )
     lines = [head, "-" * len(head)]
@@ -50,14 +50,13 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
     def f(v, w, nd=0):
         return f"{'—':>{w}}" if v is None else f"{v:>{w}.{nd}f}"
 
-    for ds in sorted(bests, key=lambda s: (-{"GO": 2, "WATCH": 1, None: 0}[s.stage], -s.score)):
+    for ds in sorted(bests, key=lambda s: (-STAGE_RANK[s.stage], -s.score)):
         spread = "—" if ds.ens_p10 is None else f"{ds.ens_p10:.0f}-{ds.ens_p90:.0f}"
         lines.append(
             f"{names[ds.resort_id][:30]:<30} {ds.arrival.strftime('%a %d %b'):<10} {ds.lead:>4}  "
-            f"{ds.stage or '':<5} {ds.score:>5.0f}  {ds.snow_cm:>5.0f}  "
+            f"{'yes' if ds.stage else '':<5} {ds.score:>5.0f}  {ds.snow_cm:>5.0f}  "
             + " ".join(f(ds.det_cm.get(m), 5) for m in models)
-            + f"  {f(ds.ens_median, 5)} {spread:>9} "
-            + (f"{'—':>5}" if ds.ens_prob is None else f"{ds.ens_prob * 100:>4.0f}%")
+            + f"  {f(ds.ens_median, 5)} {spread:>9}"
             + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}"
         )
     return "\n".join(lines)
@@ -70,9 +69,8 @@ def _load(args: argparse.Namespace) -> tuple[Config, list[Resort]]:
         resorts = [r for r in resorts if r.id in wanted]
     if f := getattr(args, "lower_thresholds", None):
         # manual end-to-end testing: scale every snow threshold down, e.g. 0.1
-        g, w = cfg.alerts.go, cfg.alerts.watch
+        g = cfg.alerts.go
         g.cm, g.min_score = g.cm * f, g.min_score * f
-        w.median_cm, w.prob_cm, w.min_score = w.median_cm * f, w.prob_cm * f, w.min_score * f
         log.warning("thresholds scaled by %s for testing", f)
     if (b := getattr(args, "budget", None)) is not None:
         cfg.budget.max_eur_pp = b
@@ -83,7 +81,7 @@ def cmd_forecast_only(args: argparse.Namespace) -> int:
     cfg, resorts = _load(args)
     today = _now(cfg).date()
     bests, _, forecasts = compute_bests(resorts, cfg, today)
-    print(f"Powder Chaser — best arrival per resort, {today.isoformat()} +3..+14 days (cm at mid-mountain)\n")
+    print(f"Powder Chaser — best arrival per resort, {today.isoformat()} +{cfg.alerts.go.lead_min}..+{cfg.alerts.go.lead_max} days (cm at mid-mountain)\n")
     print(format_table(bests, resorts, cfg))
     if args.save_fixtures:
         out = Path(args.save_fixtures)
@@ -106,7 +104,7 @@ def _price_and_build(
     pc = cfg.pricing
     flight_p = make_provider(cfg) if pricing else None
     lodging_p = make_lodging(cfg) if pricing else None
-    to_price = [ds for ds in triggered if ds.stage in pc.stages][: pc.max_resorts_per_run]
+    to_price = triggered[: pc.max_resorts_per_run]
     priced = {ds.resort_id for ds in to_price}
 
     trips = []
@@ -144,14 +142,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     # 1–3 forecast, score, gate
     bests, _, forecasts = compute_bests(resorts, cfg, today)
     print(format_table(bests, resorts, cfg))
-    triggered = sorted((b for b in bests if b.stage), key=lambda b: (-STAGE_RANK[b.stage], -b.score))
+    triggered = sorted((b for b in bests if b.stage), key=lambda b: -b.score)
     alerts = update_storms(st, bests, now, cfg)
     if args.force:
         alerts = [(ds, "forced") for ds in triggered]
     st["last_run"] = now.isoformat(timespec="minutes")
 
     if not triggered:
-        print("\nno resort passes WATCH/GO — done, no API spend")
+        print("\nno storm passes the snow thresholds — done, no API spend")
     elif not alerts:
         print(f"\n{len(triggered)} resort(s) above threshold, nothing new since last alert — no message")
     else:

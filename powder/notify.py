@@ -41,9 +41,7 @@ def _warnings(ds: DateScore) -> str:
 
 
 def _title(t: Trip) -> str:
-    ds = t.ds
-    icon = "🟢" if ds.stage == "GO" else "👀"
-    return f"{icon} <b>{_e(t.resort.name)}</b>"
+    return f"<b>{_e(t.resort.name)}</b>"
 
 
 def _reason_line(t: Trip) -> list[str]:
@@ -138,10 +136,7 @@ def _fit(parts: list[str]) -> str:
 def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> list[str]:
     """Two messages: (1) trips by flight price, (2) trips by flight + stay. (2) only when anything is priced."""
     n_max = cfg.rank.top_n
-    top_stage = "GO" if any(t.ds.stage == "GO" for t in trips) else "WATCH"
-    head = (
-        "🚨 <b>POWDER GO</b> — book now" if top_stage == "GO" else "👀 <b>POWDER WATCH</b> — storm on the horizon"
-    )
+    head = "🚨 <b>POWDER ALERT</b> — book now"
     head += " <i>(dry run)</i>" if dry_run else ""
 
     flights = [t for t in by_flight(trips) if t.flight_pp is not None][:n_max]
@@ -161,11 +156,9 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
             + " · ".join(f"{_e(t.resort.name)} ({_a(t.links['flights'], 'search')})" for t in no_direct)
         )
     if unpriced:
-        why = "WATCH, or beyond pricing.max_resorts_per_run" if flights or no_direct else "set SERPAPI_KEY to get prices"
+        why = "beyond pricing.max_resorts_per_run" if flights or no_direct else "set SERPAPI_KEY to get prices"
         one.append(f"<b>Not priced</b> <i>({why})</i>")
         one += [unpriced_entry(t, cfg) for t in unpriced]
-    if top_stage == "WATCH":
-        one.append("<i>WATCH = 8–14 day ensemble trend. Clear leave; book on GO.</i>")
     messages = [_fit(one)]
 
     if flights:
