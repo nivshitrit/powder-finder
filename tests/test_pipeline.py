@@ -172,7 +172,7 @@ def test_two_sheets_sorted_by_price(cfg):
     one, two = format_messages(trips, cfg)
     assert one.index("Verbier") < one.index("Chamonix") < one.index("Gudauri") < one.index("Not priced")
     assert "Laax" in one.split("Not priced")[1]
-    assert "<b>1. €300</b>" in one
+    assert "<b>1.</b> 🟢 <b>Verbier</b>" in one or "<b>1.</b> 👀 <b>Verbier</b>" in one
     assert two.index("Gudauri") < two.index("Verbier")
     assert "<b>1. €675</b>" in two and "No stay priced" in two and "Chamonix" in two
     assert "budget" not in one + two

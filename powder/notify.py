@@ -43,8 +43,16 @@ def _warnings(ds: DateScore) -> str:
 def _title(t: Trip) -> str:
     ds = t.ds
     icon = "🟢" if ds.stage == "GO" else "👀"
-    reason = f" · <i>{_e(t.reason)}</i>" if t.reason else ""
-    return f"{icon} <b>{_e(t.resort.name)}</b> {_e(ds.stage)} · arrive {ds.arrival:%d %b}{reason}"
+    return f"{icon} <b>{_e(t.resort.name)}</b>"
+
+
+def _reason_line(t: Trip) -> list[str]:
+    return ["   " + _e(t.reason)] if t.reason else []
+
+
+def _dm(iso: str) -> str:
+    """'2026-12-12' -> '12.12'"""
+    return f"{iso[8:10]}.{iso[5:7]}"
 
 
 def _flight_line(t: Trip, cfg: Config) -> str:
@@ -52,7 +60,7 @@ def _flight_line(t: Trip, cfg: Config) -> str:
     assert f is not None
     stops = "direct" if f.stops == 0 else f"{f.stops} stop"
     dur = f" · {f.duration_min // 60}h{f.duration_min % 60:02d}" if f.duration_min else ""
-    return f"✈️ {cfg.group.origin}→{f.destination} {f.out_date[5:]}→{f.ret_date[5:]} · {stops}{dur}"
+    return f"✈️ {cfg.group.origin}→{f.destination} {_dm(f.out_date)}-{_dm(f.ret_date)} · {stops}{dur}"
 
 
 def _links(t: Trip, *keys: str) -> str:
@@ -61,10 +69,11 @@ def _links(t: Trip, *keys: str) -> str:
 
 
 def flight_entry(i: int, t: Trip, cfg: Config) -> str:
-    lines = [f"<b>{i}. €{t.flight_pp:.0f}</b> {_title(t)}", "   " + _flight_line(t, cfg)]
+    lines = [f"<b>{i}.</b> {_title(t)}", "   " + _flight_line(t, cfg)]
     lines.append("   " + _snow_line(t.ds, cfg))
     if w := _warnings(t.ds):
         lines.append("   " + w)
+    lines += _reason_line(t)
     lines.append("   " + _links(t, "flights", "airbnb", "booking"))
     return "\n".join(lines)
 
@@ -79,13 +88,15 @@ def total_entry(i: int, t: Trip, cfg: Config) -> str:
             f"<b>{i}. €{t.total_pp:.0f}</b> {_title(t)}",
             f"   = ✈️ €{t.flight_pp:.0f} + 🏠 €{t.stay_pp:.0f} ({t.nights} nights)",
             f"   🏠 {_a(s.link, s.name)} · €{s.price_per_night_eur:.0f}/night{km}{rating}",
+            *_reason_line(t),
             "   " + _links(t, "flights", "airbnb", "booking"),
         ]
     )
 
 
 def unpriced_entry(t: Trip, cfg: Config) -> str:
-    return f"• {_title(t)}\n   {_snow_line(t.ds, cfg)}\n   {_links(t, 'flights', 'airbnb', 'booking')}"
+    lines = [f"• {_title(t)}", "   " + _snow_line(t.ds, cfg), *_reason_line(t)]
+    return "\n".join(lines + ["   " + _links(t, "flights", "airbnb", "booking")])
 
 
 def _mention(cfg: Config) -> str:
