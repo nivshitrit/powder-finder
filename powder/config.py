@@ -38,6 +38,7 @@ class Resort(BaseModel):
     lift_pass_6d_eur: float
     lodging_query: str  # free-text area for Google Hotels / Booking / Airbnb
     lodging_radius_km: float = 6.0
+    snowforecast: str | None = None  # snow-forecast.com page name, for resort-reported snow depth
 
     @model_validator(mode="after")
     def _default_mid(self) -> "Resort":

@@ -9,7 +9,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from powder import chart
+from powder import chart, snowreport
 from powder.config import ROOT, Config, Resort, load_config, load_resorts
 from powder.flights import cheapest_for_resort, make_provider
 from powder.forecast import fetch_all, save_fixture
@@ -164,7 +164,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         messages = messages[:1]
         # chart: the 3 cheapest-by-flight trips (unpriced ones fall back to best snow)
         png = chart.render(
-            [(t.resort.name, t.ds, forecasts[t.resort.id]) for t in by_flight(trips)[:3]],
+            [
+                (t.resort.name, t.ds, forecasts[t.resort.id], snowreport.fetch(t.resort))
+                for t in by_flight(trips)[:3]
+            ],
             cfg.score.days_before,
             cfg.score.stay_days,
         )

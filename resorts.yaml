@@ -2,11 +2,14 @@
 # lat/lon = main lift base / village. mid_m defaults to (base+summit)/2 unless set.
 # transfer_hours / transfer_eur_pp (one way, per person) and lift_pass_6d_eur are ESTIMATES
 # for the 2026-27 season — sanity-check before trusting the cost ranking.
+# snowforecast = page name on snow-forecast.com (snow-forecast.com/resorts/<name>), used for the resort-reported
+# top/bottom snow depth shown on the alert chart. Leave it out if the resort has no page there.
 
 resorts:
   # ---------------------------------------------------------------- GVA cluster
   - id: chamonix
     name: Chamonix
+    snowforecast: Chamonix
     country: FR
     lat: 45.9237
     lon: 6.8694
@@ -20,6 +23,7 @@ resorts:
 
   - id: verbier
     name: Verbier
+    snowforecast: Verbier
     country: CH
     lat: 46.0961
     lon: 7.2286
@@ -33,6 +37,7 @@ resorts:
 
   - id: val-disere-tignes
     name: Val d'Isère / Tignes
+    snowforecast: Val-d-Isere
     country: FR
     lat: 45.4486
     lon: 6.9797
@@ -47,6 +52,7 @@ resorts:
 
   - id: trois-vallees
     name: Les 3 Vallées (Méribel)
+    snowforecast: Meribel
     country: FR
     lat: 45.3967
     lon: 6.5656
@@ -61,6 +67,7 @@ resorts:
 
   - id: avoriaz
     name: Avoriaz / Morzine
+    snowforecast: Avoriaz
     country: FR
     lat: 46.1905
     lon: 6.7739
@@ -74,6 +81,7 @@ resorts:
 
   - id: la-plagne
     name: La Plagne (Paradiski)
+    snowforecast: La-Plagne
     country: FR
     lat: 45.5070
     lon: 6.6780
@@ -88,6 +96,7 @@ resorts:
 
   - id: alpe-dhuez
     name: Alpe d'Huez
+    snowforecast: Alpe-d-Huez
     country: FR
     lat: 45.0910
     lon: 6.0700
@@ -103,6 +112,7 @@ resorts:
 
   - id: la-grave
     name: La Grave
+    snowforecast: LaGrave
     country: FR
     lat: 45.0456
     lon: 6.3069
@@ -119,6 +129,7 @@ resorts:
   # ---------------------------------------------------------------- ZRH cluster
   - id: laax
     name: Laax
+    snowforecast: Flims-Laax
     country: CH
     lat: 46.8075
     lon: 9.2577
@@ -132,6 +143,7 @@ resorts:
 
   - id: andermatt
     name: Andermatt
+    snowforecast: Andermatt
     country: CH
     lat: 46.6356
     lon: 8.5939
@@ -145,6 +157,7 @@ resorts:
 
   - id: engelberg
     name: Engelberg
+    snowforecast: Engelberg
     country: CH
     lat: 46.8205
     lon: 8.4013
@@ -158,6 +171,7 @@ resorts:
 
   - id: davos
     name: Davos Klosters
+    snowforecast: Davos
     country: CH
     lat: 46.8027
     lon: 9.8360
@@ -172,6 +186,7 @@ resorts:
   # ------------------------------------------------------- INN / MUC / SZG cluster
   - id: st-anton
     name: St Anton am Arlberg
+    snowforecast: St-Anton
     country: AT
     lat: 47.1297
     lon: 10.2685
@@ -187,6 +202,7 @@ resorts:
 
   - id: lech-zurs
     name: Lech Zürs am Arlberg
+    snowforecast: Lech
     country: AT
     lat: 47.2080
     lon: 10.1420
@@ -202,6 +218,7 @@ resorts:
 
   - id: ischgl
     name: Ischgl
+    snowforecast: Ischgl
     country: AT
     lat: 47.0127
     lon: 10.2915
@@ -217,6 +234,7 @@ resorts:
 
   - id: solden
     name: Sölden
+    snowforecast: Solden
     country: AT
     lat: 46.9655
     lon: 11.0076
@@ -231,6 +249,7 @@ resorts:
 
   - id: mayrhofen
     name: Mayrhofen (Zillertal)
+    snowforecast: Mayrhofen
     country: AT
     lat: 47.1667
     lon: 11.8667
@@ -246,6 +265,7 @@ resorts:
 
   - id: obertauern
     name: Obertauern
+    snowforecast: Obertauern
     country: AT
     lat: 47.2500
     lon: 13.5600
@@ -260,6 +280,7 @@ resorts:
   # ---------------------------------------------------- MXP / TRN / BGY cluster
   - id: cervinia
     name: Cervinia
+    snowforecast: Cervinia
     country: IT
     lat: 45.9336
     lon: 7.6297
@@ -274,6 +295,7 @@ resorts:
 
   - id: la-thuile
     name: La Thuile
+    snowforecast: La-Thuile
     country: IT
     lat: 45.7136
     lon: 6.9505
@@ -287,6 +309,7 @@ resorts:
 
   - id: livigno
     name: Livigno
+    snowforecast: Livigno
     country: IT
     lat: 46.5386
     lon: 10.1356
@@ -302,6 +325,7 @@ resorts:
 
   - id: monterosa
     name: Monterosa (Champoluc / Gressoney)
+    snowforecast: Champoluc
     country: IT
     lat: 45.8312
     lon: 7.7265
@@ -317,6 +341,7 @@ resorts:
   # ------------------------------------------------------------- VRN / VCE cluster
   - id: val-gardena
     name: Val Gardena (Dolomiti Superski)
+    snowforecast: Santa-Cristina
     country: IT
     lat: 46.5550
     lon: 11.7600
@@ -332,6 +357,7 @@ resorts:
 
   - id: arabba
     name: Arabba (Dolomiti Superski)
+    snowforecast: Arabba
     country: IT
     lat: 46.4977
     lon: 11.8746
@@ -347,6 +373,7 @@ resorts:
 
   - id: cortina
     name: Cortina d'Ampezzo (Dolomiti Superski)
+    snowforecast: Cortina
     country: IT
     lat: 46.5405
     lon: 12.1357
@@ -363,6 +390,7 @@ resorts:
   # --------------------------------------------------------------- BCN / TLS
   - id: grandvalira
     name: Grandvalira (Soldeu)
+    snowforecast: Pas-de-la-Casa
     country: AD
     lat: 42.5767
     lon: 1.6680
@@ -377,6 +405,7 @@ resorts:
 
   - id: baqueira
     name: Baqueira-Beret
+    snowforecast: Baqueira-Beret
     country: ES
     lat: 42.7008
     lon: 0.9339
@@ -392,6 +421,7 @@ resorts:
   # ----------------------------------------------------------------- SOF / TBS
   - id: bansko
     name: Bansko
+    snowforecast: Bansko
     country: BG
     lat: 41.8384
     lon: 23.4885
@@ -405,6 +435,7 @@ resorts:
 
   - id: gudauri
     name: Gudauri
+    snowforecast: Gudauri
     country: GE
     lat: 42.4775
     lon: 44.4797
