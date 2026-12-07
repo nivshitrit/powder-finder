@@ -159,6 +159,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         reasons = {ds.resort_id: reason for ds, reason in alerts}
         trips = _price_and_build(triggered, reasons, by_id, cfg, st, now, pricing=not args.no_pricing)
         messages = format_messages(trips, cfg, dry_run=args.dry_run)
+        # TEMP: only send the "sorted by flight price" message; the "flight + stay" one is disabled for now.
+        # Remove this line to bring it back.
+        messages = messages[:1]
         # chart: the 3 cheapest-by-flight trips (unpriced ones fall back to best snow)
         png = chart.render(
             [(t.resort.name, t.ds, forecasts[t.resort.id]) for t in by_flight(trips)[:3]],
