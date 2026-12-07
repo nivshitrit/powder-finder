@@ -52,3 +52,12 @@ def test_render_png(quiet):
     png = chart.render([("Chamonix", ds, rf, SnowReport(100, 20)), ("Chamonix 2", ds, rf, None)], 3, 6)
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert round(chart.daily_snow(rf)[3]) >= 30
+
+
+def test_render_all_splits_into_images(quiet):
+    rf = with_storm(quiet, {2: 20, 3: 30})
+    ds = DateScore("chamonix", TODAY + timedelta(days=5), 5, stage="GO", snow_cm=50)
+    items = [(f"Resort {i}", ds, rf, None) for i in range(6)]
+    pngs = chart.render_all(items, 3, 6, per_image=4)
+    assert len(pngs) == 2
+    assert all(p[:8] == b"\x89PNG\r\n\x1a\n" for p in pngs)

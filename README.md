@@ -28,7 +28,7 @@ GitHub Actions cron (06:00 Israel, Nov–Apr)
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m powder forecast-only                 # storm table for all resorts, no API keys needed
-.venv/bin/python -m powder run --dry-run --no-pricing    # full pipeline, writes out/message.html + out/chart.png
+.venv/bin/python -m powder run --dry-run --no-pricing    # full pipeline, writes out/message.html + out/chart-*.png
 .venv/bin/python -m powder run --dry-run --lower-thresholds 0.25   # force alerts to preview the message
 .venv/bin/python -m powder backtest --start 2025-12-01 --end 2026-04-15
 .venv/bin/pytest -q

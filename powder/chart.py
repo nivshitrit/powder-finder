@@ -55,14 +55,29 @@ def depth_line(report: SnowReport | None) -> str:
     return f"Snow depth now   Top: {cm(top)}   Bottom: {cm(bottom)}"
 
 
-def render(
-    items: list[tuple[str, DateScore, ResortForecast, SnowReport | None]], days_before: int, stay_days: int
-) -> bytes:
+Item = tuple[str, DateScore, ResortForecast, SnowReport | None]
+PANELS_PER_IMAGE = 4
+
+
+def _ymax(items: list[Item]) -> float:
+    return max(5.0, *(max(daily_snow(rf), default=0) for _, _, rf, _ in items)) * 1.22
+
+
+def render_all(items: list[Item], days_before: int, stay_days: int, per_image: int = PANELS_PER_IMAGE) -> list[bytes]:
+    """Every resort gets a panel; split across several PNGs of up to `per_image` panels each.
+    All images share one y-scale so resorts compare across images too."""
+    ymax = _ymax(items)
+    return [
+        render(items[i : i + per_image], days_before, stay_days, ymax=ymax) for i in range(0, len(items), per_image)
+    ]
+
+
+def render(items: list[Item], days_before: int, stay_days: int, ymax: float | None = None) -> bytes:
     n = len(items)
     fig, axes = plt.subplots(n, 1, figsize=(9, 3.0 * n + 0.3), sharex=True, squeeze=False)
     fig.patch.set_facecolor(SURFACE)
     snows = [daily_snow(rf) for _, _, rf, _ in items]
-    ymax = max(5.0, *(max(s, default=0) for s in snows)) * 1.22  # shared scale so panels compare
+    ymax = ymax or _ymax(items)  # shared scale so panels compare
     h = timedelta(hours=12)
 
     for ax, (name, ds, rf, report), snow in zip(axes[:, 0], items, snows):

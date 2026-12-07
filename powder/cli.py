@@ -160,11 +160,11 @@ def cmd_run(args: argparse.Namespace) -> int:
         # TEMP: only send the "sorted by flight price" message; the "flight + stay" one is disabled for now.
         # Remove this line to bring it back.
         messages = messages[:1]
-        # chart: the 3 cheapest-by-flight trips (unpriced ones fall back to best snow)
-        png = chart.render(
+        # charts: every triggered (GO) resort, cheapest flight first, up to 4 panels per image
+        pngs = chart.render_all(
             [
                 (t.resort.name, t.ds, forecasts[t.resort.id], snowreport.fetch(t.resort))
-                for t in by_flight(trips)[:3]
+                for t in by_flight(trips)
             ],
             cfg.score.days_before,
             cfg.score.stay_days,
@@ -173,21 +173,24 @@ def cmd_run(args: argparse.Namespace) -> int:
         # 7 notify — always keep a copy of what was (or would have been) sent
         out = ROOT / "out"
         out.mkdir(exist_ok=True)
-        (out / "chart.png").write_bytes(png)
+        for old in out.glob("chart*.png"):
+            old.unlink()
+        for i, png in enumerate(pngs, 1):
+            (out / f"chart-{i}.png").write_bytes(png)
         (out / "message.html").write_text("\n\n<hr>\n\n".join(messages))
         for i, msg in enumerate(messages, 1):
             print(f"\n——— message {i} ———\n{msg}")
 
         tg = None if args.dry_run else Telegram.from_env()
         if tg:
-            tg.send_photo(png, caption=messages[0].split("\n", 1)[0])
+            tg.send_photos(pngs, caption=messages[0].split("\n", 1)[0])
             for msg in messages:
                 tg.send_message(msg)
             mark_alerted(st, alerts, now)
             print(f"\nsent Telegram alert ({len(messages)} messages) for {len(alerts)} resort(s)")
         else:
             why = "dry run" if args.dry_run else "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set"
-            print(f"\n[{why}] not sent — messages in out/message.html, chart in out/chart.png")
+            print(f"\n[{why}] not sent — messages in out/message.html, charts in out/chart-*.png")
             if not args.dry_run:
                 return 1  # a real run that can't notify should fail loudly in CI
 

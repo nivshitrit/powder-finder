@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import logging
 import os
 
@@ -121,16 +122,25 @@ def budget_line(trips: list[Trip], cfg: Config) -> str:
     )
 
 
-def _fit(parts: list[str]) -> str:
-    """Join parts; if too long, drop whole trailing entries (never cut inside an HTML tag)."""
-    dropped = 0
-    while len(parts) > 1:
-        msg = "\n\n".join(parts) + (f"\n\n…and {dropped} more" if dropped else "")
-        if len(msg) <= MAX_LEN:
-            return msg
-        parts = parts[:-1]
-        dropped += 1
-    return parts[0][:MAX_LEN]
+def split_message(text: str, limit: int = MAX_LEN) -> list[str]:
+    """Split a long message into Telegram-sized chunks at entry boundaries (blank lines), never inside an
+    entry or an HTML tag. An entry longer than the limit on its own is split at line breaks."""
+    chunks: list[str] = []
+    cur = ""
+    for block in text.split("\n\n"):
+        pieces = [block] if len(block) <= limit else block.split("\n")
+        sep = "\n\n"
+        for piece in pieces:
+            piece = piece[:limit]  # last resort for a single absurdly long line
+            if cur and len(cur) + len(sep) + len(piece) > limit:
+                chunks.append(cur)
+                cur = ""
+            cur = f"{cur}{sep}{piece}" if cur else piece
+            sep = "\n"  # pieces of one oversized entry stay on adjacent lines
+        sep = "\n\n"
+    if cur:
+        chunks.append(cur)
+    return chunks
 
 
 def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> list[str]:
@@ -159,7 +169,7 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
         why = "beyond pricing.max_resorts_per_run" if flights or no_direct else "set SERPAPI_KEY to get prices"
         one.append(f"<b>Not priced</b> <i>({why})</i>")
         one += [unpriced_entry(t, cfg) for t in unpriced]
-    messages = [_fit(one)]
+    messages = ["\n\n".join(one)]
 
     if flights:
         totals = [t for t in by_total(trips) if t.total_pp is not None][:n_max]
@@ -174,7 +184,7 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
                     for t in no_stay
                 )
             )
-        messages.append(_fit(two))
+        messages.append("\n\n".join(two))
     return messages
 
 
@@ -205,13 +215,37 @@ class Telegram:
             files={"photo": ("snow.png", png, "image/png")},
         )
 
+    def send_photos(self, pngs: list[bytes], caption: str = "") -> None:
+        """One photo -> sendPhoto; several -> albums (sendMediaGroup, 2-10 photos each). Caption on the first."""
+        if len(pngs) == 1:
+            self.send_photo(pngs[0], caption)
+            return
+        for start in range(0, len(pngs), 10):
+            group = pngs[start : start + 10]
+            if len(group) == 1:  # an album needs >= 2 photos
+                self.send_photo(group[0])
+                continue
+            media = []
+            for i, _ in enumerate(group):
+                m = {"type": "photo", "media": f"attach://photo{i}"}
+                if start == 0 and i == 0 and caption:
+                    m |= {"caption": caption[:1024], "parse_mode": "HTML"}
+                media.append(m)
+            self._call(
+                "sendMediaGroup",
+                data={"chat_id": self.chat_id, "media": json.dumps(media)},
+                files={f"photo{i}": (f"snow{start + i + 1}.png", png, "image/png") for i, png in enumerate(group)},
+            )
+
     def send_message(self, text: str) -> None:
-        self._call(
-            "sendMessage",
-            data={
-                "chat_id": self.chat_id,
-                "text": text,
-                "parse_mode": "HTML",
-                "disable_web_page_preview": "true",
-            },
-        )
+        """Long messages go out as several messages, split between entries (Telegram caps at 4096 chars)."""
+        for chunk in split_message(text):
+            self._call(
+                "sendMessage",
+                data={
+                    "chat_id": self.chat_id,
+                    "text": chunk,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": "true",
+                },
+            )

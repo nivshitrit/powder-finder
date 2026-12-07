@@ -199,15 +199,21 @@ def test_state_json_is_valid():
     json.loads((ROOT / "state.json").read_text())
 
 
-def test_long_message_drops_whole_entries(cfg):
+def test_long_message_is_split_not_truncated(cfg):
+    from powder.notify import split_message
+
     trips = [_trip(cfg, r, 50) for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
                                                         "chamonix", "avoriaz", "ischgl", "solden", "livigno"]]
     cfg.alerts.max_resorts_in_message = 10
     for t in trips:  # make every entry long
         t.links = {k: v + "&pad=" + "x" * 300 for k, v in t.links.items()}
     (msg,) = format_messages(trips, cfg)
-    assert len(msg) <= 4096 and "more" in msg
-    assert msg.count("<a ") == msg.count("</a>")
+    assert len(msg) > 4096 and "more" not in msg
+    assert all(t.resort.name in msg for t in trips)  # every resort kept
+    chunks = split_message(msg)
+    assert len(chunks) > 1
+    for c in chunks:
+        assert len(c) <= 4096 and c.count("<a ") == c.count("</a>")
 
 
 def test_searched_without_direct_flight_is_labelled(cfg):
@@ -253,3 +259,15 @@ def test_budget_not_crossed_sends_report_without_tag(cfg):
     cfg.budget.mention = "@niv"
     one, _two = format_messages([a, c], cfg)
     assert "@niv" not in one and "budget" not in one and "Gudauri" in one
+
+
+def test_split_message_keeps_every_entry():
+    from powder.notify import split_message
+
+    entries = [f"<b>{i}.</b> Resort {i}\n   " + "x" * 900 for i in range(12)]
+    text = "\n\n".join(entries)
+    chunks = split_message(text, limit=4096)
+    assert len(chunks) > 1
+    assert all(len(c) <= 4096 for c in chunks)
+    assert "\n\n".join(chunks) == text  # nothing dropped, only split between entries
+    assert split_message("short") == ["short"]
