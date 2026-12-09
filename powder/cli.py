@@ -189,7 +189,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
         tg = None if args.dry_run else Telegram.from_env()
         if tg:
-            tg.send_photos(pngs, caption=messages[0].split("\n", 1)[0])
+            tg.send_photos(pngs)
             for msg in messages:
                 tg.send_message(msg)
             mark_alerted(st, alerts, now)
