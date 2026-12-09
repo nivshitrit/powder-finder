@@ -80,6 +80,8 @@ class ScoreCfg(BaseModel):
     wind_day_penalty: float = 0.08
     thin_base_cm: float = 50.0
     thin_base_factor: float = 0.75
+    deep_base_cm: float = 150.0  # projected mid-mountain depth on day D at or above this = bonus
+    deep_base_factor: float = 1.1
 
     @model_validator(mode="after")
     def _check_weights(self) -> "ScoreCfg":

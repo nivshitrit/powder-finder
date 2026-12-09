@@ -28,11 +28,12 @@ def _now(cfg: Config) -> datetime:
 
 def compute_bests(
     resorts: list[Resort], cfg: Config, today: date
-) -> tuple[list[DateScore], dict[str, list[DateScore]], dict]:
+) -> tuple[list[DateScore], dict[str, list[DateScore]], dict, dict]:
     forecasts = fetch_all(resorts, cfg.forecast)
-    all_scores = {r.id: score_resort(forecasts[r.id], r, today, cfg) for r in resorts}
+    reports = snowreport.fetch_all(resorts)
+    all_scores = {r.id: score_resort(forecasts[r.id], r, today, cfg, reports.get(r.id)) for r in resorts}
     bests = [best(all_scores[r.id]) for r in resorts]
-    return bests, all_scores, forecasts
+    return bests, all_scores, forecasts, reports
 
 
 def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> str:
@@ -57,7 +58,7 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
             f"{'yes' if ds.stage else '':<5} {ds.score:>5.0f}  {ds.snow_cm:>5.0f}  "
             + " ".join(f(ds.det_cm.get(m), 5) for m in models)
             + f"  {f(ds.ens_median, 5)} {spread:>9}"
-            + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}"
+            + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}{'r' if ds.base_src == 'resort' else ''}"
         )
     return "\n".join(lines)
 
@@ -80,7 +81,7 @@ def _load(args: argparse.Namespace) -> tuple[Config, list[Resort]]:
 def cmd_forecast_only(args: argparse.Namespace) -> int:
     cfg, resorts = _load(args)
     today = _now(cfg).date()
-    bests, _, forecasts = compute_bests(resorts, cfg, today)
+    bests, _, forecasts, _ = compute_bests(resorts, cfg, today)
     print(f"Powder Chaser — best arrival per resort, {today.isoformat()} +{cfg.alerts.go.lead_min}..+{cfg.alerts.go.lead_max} days (cm at mid-mountain)\n")
     print(format_table(bests, resorts, cfg))
     if args.save_fixtures:
@@ -140,7 +141,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     prune(st, today, now, cfg)
 
     # 1–3 forecast, score, gate
-    bests, _, forecasts = compute_bests(resorts, cfg, today)
+    bests, _, forecasts, reports = compute_bests(resorts, cfg, today)
     print(format_table(bests, resorts, cfg))
     triggered = sorted((b for b in bests if b.stage), key=lambda b: -b.score)
     alerts = update_storms(st, bests, now, cfg)
@@ -163,7 +164,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         # charts: every triggered (GO) resort, cheapest flight first, up to 4 panels per image
         pngs = chart.render_all(
             [
-                (t.resort.name, t.ds, forecasts[t.resort.id], snowreport.fetch(t.resort))
+                (t.resort.name, t.ds, forecasts[t.resort.id], reports.get(t.resort.id))
                 for t in by_flight(trips)
             ],
             cfg.score.days_before,

@@ -67,10 +67,10 @@ For arrival day D (first ski day) the window is **[D-3, D+5]**: the 3 days befor
 All values are at **mid-mountain elevation**, so rain in the valley isn't mistaken for no snow.
 
 - **fresh**: total snowfall in the window, per deterministic model and per ensemble member.
-- **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor.
+- **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor (×0.75 under 50 cm, ×1.1 at 150 cm or more).
   - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
-  - thin base: projected snow depth at mid on day D < 50 cm. Models put snow depth on their own grid, which is often lower than mid-mountain, so the code takes the most generous model.
+  - thin base: projected snow depth at mid on day D < 50 cm. Projected = the resort-reported depth today (mean of top and bottom, from snow-forecast.com) + half of the forecast snowfall from today to D (fresh snow settles). If a resort has no report, it falls back to the model snow depth; models put it on their own grid, which is often lower than mid-mountain, so the code takes the most generous model. In the `forecast-only` table, a base ending in `r` came from the resort report.
 - **alert** (`alerts.go` in the config): at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.
 - A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
   ICON only reaches about 7 days, so alerts at leads 6–8 effectively needs ECMWF and GFS to agree.

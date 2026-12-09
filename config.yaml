@@ -26,6 +26,8 @@ score:
   wind_day_penalty: 0.08
   thin_base_cm: 50      # projected mid-mountain snow depth on day D
   thin_base_factor: 0.75
+  deep_base_cm: 150     # deep base (off-piste fully covered) -> small bonus
+  deep_base_factor: 1.1
 
 alerts:
   go:                   # deterministic models agree, close in

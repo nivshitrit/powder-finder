@@ -1,7 +1,8 @@
 """Resort-reported snow depth (top / bottom) scraped from snow-forecast.com.
 
-Only used for the alert chart, so it is fetched for a handful of resorts per alert, cached on disk,
-and never fails the run: any problem (network, layout change, no report) just yields None.
+Used for the thin-base check in the score (and shown on the alert chart). Fetched once a day for
+every resort, cached on disk, and never fails the run: any problem (network, layout change, no
+report) just yields None, and scoring falls back to the model snow depth.
 """
 
 from __future__ import annotations
@@ -59,9 +60,14 @@ def fetch(resort: Resort, client: httpx.Client | None = None) -> SnowReport | No
             r = client.get(URL.format(slug=resort.snowforecast))
         r.raise_for_status()
         rep = parse(r.text)
-    except Exception as exc:  # noqa: BLE001 — chart extra, never fail the run over it
+    except Exception as exc:  # noqa: BLE001 — chart extra, never fail the run over it (score falls back to model depth)
         log.warning("snow report for %s unavailable: %s", resort.id, exc)
         return None
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(asdict(rep)))
     return rep
+
+
+def fetch_all(resorts: list[Resort]) -> dict[str, SnowReport | None]:
+    with httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as c:
+        return {r.id: fetch(r, c) for r in resorts}

@@ -41,8 +41,10 @@ def _warnings(ds: DateScore) -> str:
         warn.append(f"🌧 {ds.rain_days} rain day(s) at mid")
     if ds.wind_days:
         warn.append(f"💨 {ds.wind_days} windy day(s)")
+    if ds.base_factor > 1:
+        warn.append(f"🏔 deep base ~{ds.base_cm} cm")
     if ds.base_factor < 1:
-        warn.append(f"🪨 thin base ~{ds.base_cm} cm")
+        warn.append(f"🪨 thin base ~{ds.base_cm} cm" + (" (resort report)" if ds.base_src == "resort" else ""))
     return " · ".join(warn)
 
 

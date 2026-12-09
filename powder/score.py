@@ -14,9 +14,11 @@ from datetime import date, timedelta
 
 from powder.config import Config, Resort
 from powder.forecast import ResortForecast, Series
+from powder.snowreport import SnowReport
 
 CORE_DAYS_AFTER = 1  # core window = [D - days_before, D + 1]
 SNOWLINE_BELOW_FREEZING_M = 300  # snow usually turns to rain ~300 m below the 0 °C level
+FRESH_SETTLE = 0.5  # fresh snow settles to roughly half its depth within a few days
 
 STAGE_RANK = {"GO": 1, None: 0}
 
@@ -37,6 +39,7 @@ class DateScore:
     rain_days: int = 0
     wind_days: int = 0
     base_cm: float | None = None
+    base_src: str | None = None  # "resort" = resort report + forecast snow, "model" = model snow depth
     rain_factor: float = 1.0
     wind_factor: float = 1.0
     base_factor: float = 1.0
@@ -82,7 +85,35 @@ def _quantile(xs: list[float], q: float) -> float:
     return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
 
 
-def score_date(rf: ResortForecast, resort: Resort, arrival: date, today: date, cfg: Config) -> DateScore:
+def projected_base(
+    rf: ResortForecast, arrival: date, today: date, report: SnowReport | None
+) -> tuple[float | None, str | None]:
+    """Mid-mountain snow depth expected on the arrival day.
+
+    Preferred: the resort's reported depth today (mean of top and bottom = ~mid-mountain) plus the
+    settled forecast snowfall from today to arrival. Fallback (no report, e.g. backtests): the most
+    generous model's snow depth, which sits on the model grid and is often below mid-mountain.
+    """
+    reported = [v for v in (report.top_cm, report.bottom_cm) if v is not None] if report else []
+    if reported:
+        fresh = 0.0
+        for k in range((arrival - today).days + 1):
+            day_snow = _day_values(rf, "snow_mid", today + timedelta(days=k))
+            if day_snow:
+                fresh += statistics.mean(day_snow)
+        return round(statistics.mean(reported) + FRESH_SETTLE * fresh), "resort"
+    depth = _day_values(rf, "depth_mid_cm", arrival)
+    return (round(max(depth)), "model") if depth else (None, None)
+
+
+def score_date(
+    rf: ResortForecast,
+    resort: Resort,
+    arrival: date,
+    today: date,
+    cfg: Config,
+    report: SnowReport | None = None,
+) -> DateScore:
     sc, al = cfg.score, cfg.alerts
     start = arrival - timedelta(days=sc.days_before)
     core_len = sc.days_before + CORE_DAYS_AFTER + 1
@@ -147,13 +178,18 @@ def score_date(rf: ResortForecast, resort: Resort, arrival: date, today: date, c
             if gust and statistics.mean(gust) > sc.gust_kmh:
                 ds.wind_days += 1
 
-    depth = _day_values(rf, "depth_mid_cm", arrival)
-    # model snow depth is on the model grid (often below mid-mountain) -> take the most generous model
-    ds.base_cm = round(max(depth)) if depth else None
+    ds.base_cm, ds.base_src = projected_base(rf, arrival, today, report)
 
     ds.rain_factor = max(sc.rain_floor, 1 - sc.rain_day_penalty * ds.rain_days)
     ds.wind_factor = max(0.0, 1 - sc.wind_day_penalty * ds.wind_days)
-    ds.base_factor = sc.thin_base_factor if ds.base_cm is not None and ds.base_cm < sc.thin_base_cm else 1.0
+    if ds.base_cm is None:
+        ds.base_factor = 1.0
+    elif ds.base_cm < sc.thin_base_cm:
+        ds.base_factor = sc.thin_base_factor
+    elif ds.base_cm >= sc.deep_base_cm:
+        ds.base_factor = sc.deep_base_factor
+    else:
+        ds.base_factor = 1.0
     ds.score = round(ds.weighted_cm * ds.rain_factor * ds.wind_factor * ds.base_factor, 1)
     ds.snow_cm = round(ds.snow_cm, 1)
     ds.weighted_cm = round(ds.weighted_cm, 1)
@@ -180,8 +216,10 @@ def candidate_dates(today: date, cfg: Config) -> list[date]:
     return [today + timedelta(days=n) for n in range(go.lead_min, go.lead_max + 1)]
 
 
-def score_resort(rf: ResortForecast, resort: Resort, today: date, cfg: Config) -> list[DateScore]:
-    return [score_date(rf, resort, d, today, cfg) for d in candidate_dates(today, cfg)]
+def score_resort(
+    rf: ResortForecast, resort: Resort, today: date, cfg: Config, report: SnowReport | None = None
+) -> list[DateScore]:
+    return [score_date(rf, resort, d, today, cfg, report) for d in candidate_dates(today, cfg)]
 
 
 def best(scores: list[DateScore]) -> DateScore:

@@ -1,10 +1,12 @@
 """Scoring tests on a recorded Open-Meteo forecast (Chamonix, 2026-11-30) plus injected storms."""
 
+import statistics
 from datetime import timedelta
 
 from conftest import TODAY, with_storm
 
-from powder.score import best, candidate_dates, score_date, score_resort
+from powder.score import FRESH_SETTLE, best, candidate_dates, score_date, score_resort
+from powder.snowreport import SnowReport
 
 LEAD5 = TODAY + timedelta(days=5)  # D; window = days 2..10, core = days 2..6 (ICON covers 0..6)
 STORM = {3: 30.0, 4: 30.0}  # D-2, D-1: ~60 cm dump right before arrival
@@ -82,8 +84,36 @@ def test_thin_base_penalises(quiet, chamonix, cfg):
     for s in rf.det.values():
         s.depth_mid_cm = [20.0 if v is not None else None for v in s.depth_mid_cm]
     ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
-    assert ds.base_cm == 20
+    assert ds.base_cm == 20 and ds.base_src == "model"
     assert ds.base_factor == cfg.score.thin_base_factor
+
+
+def test_resort_report_overrides_model_depth(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM)
+    for s in rf.det.values():  # models say bare ground
+        s.depth_mid_cm = [0.0 if v is not None else None for v in s.depth_mid_cm]
+    fresh = sum(
+        statistics.mean(v for s in rf.det.values() if (v := s.snow_mid[i]) is not None) for i in range(6)
+    )  # today .. D
+    ds = score_date(rf, chamonix, LEAD5, TODAY, cfg, SnowReport(top_cm=120, bottom_cm=40))
+    assert ds.base_src == "resort"
+    assert ds.base_cm == round(80 + FRESH_SETTLE * fresh)
+    assert ds.base_factor == 1.0
+
+
+def test_thin_resort_report_penalises(quiet, chamonix, cfg):
+    for s in quiet.det.values():  # models say deep base
+        s.depth_mid_cm = [200.0 if v is not None else None for v in s.depth_mid_cm]
+    ds = score_date(quiet, chamonix, LEAD5, TODAY, cfg, SnowReport(top_cm=30, bottom_cm=None))
+    assert ds.base_src == "resort" and ds.base_cm < cfg.score.thin_base_cm
+    assert ds.base_factor == cfg.score.thin_base_factor
+
+
+def test_empty_resort_report_falls_back_to_model(quiet, chamonix, cfg):
+    for s in quiet.det.values():
+        s.depth_mid_cm = [20.0 if v is not None else None for v in s.depth_mid_cm]
+    ds = score_date(quiet, chamonix, LEAD5, TODAY, cfg, SnowReport())
+    assert ds.base_src == "model" and ds.base_cm == 20
 
 
 def test_only_go_window_is_scored(quiet, chamonix, cfg):
@@ -96,3 +126,12 @@ def test_best_prefers_go(quiet, chamonix, cfg):
     scores = score_resort(rf, chamonix, TODAY, cfg)
     b = best(scores)
     assert b.stage == "GO"
+
+
+def test_deep_base_bonus(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    normal = score_date(rf, chamonix, LEAD5, TODAY, cfg, SnowReport(top_cm=100, bottom_cm=60))
+    deep = score_date(rf, chamonix, LEAD5, TODAY, cfg, SnowReport(top_cm=220, bottom_cm=120))
+    assert normal.base_factor == 1.0
+    assert deep.base_cm >= cfg.score.deep_base_cm and deep.base_factor == cfg.score.deep_base_factor
+    assert abs(deep.score - normal.score * cfg.score.deep_base_factor) < 0.2
