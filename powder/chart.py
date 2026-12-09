@@ -2,7 +2,8 @@
 
 Each panel: one bar per day = forecast new snow at mid-mountain (deterministic-model mean where the models
 cover the day, ensemble median beyond), with its value on top. Days inside the trip window [D-3, D+5] are dark
-and bold, the rest light. Under the title: snow depth now at top/bottom,
+and bold, the rest light. Under the day labels: max summit wind gust per day (km/h, deterministic-model mean),
+red and bold above the lift-hold threshold. Under the title: snow depth now at top/bottom,
 as reported by the resort (snow-forecast.com).
 """
 
@@ -31,6 +32,7 @@ BAR = "#2a78d6"  # new snow on a trip-window day
 BAR_OUT = "#a9c8ef"  # new snow outside the window (same hue, lighter)
 WINDOW_PRE = "#eef4fc"
 WINDOW_STAY = "#dce9f9"
+WINDY = "#c8442f"  # gusts above the lift-hold threshold
 
 
 def daily_snow(rf: ResortForecast) -> list[float]:
@@ -43,6 +45,15 @@ def daily_snow(rf: ResortForecast) -> list[float]:
             continue
         ens = [m[i] for m in rf.ens if m[i] is not None]
         out.append(statistics.median(ens) if ens else 0.0)
+    return out
+
+
+def daily_gust(rf: ResortForecast) -> list[float | None]:
+    """Max summit wind gust per day (km/h): deterministic-model mean; None beyond the models' range."""
+    out: list[float | None] = []
+    for i in range(len(rf.dates)):
+        g = [s.gust_summit[i] for s in rf.det.values() if s.gust_summit[i] is not None]
+        out.append(statistics.mean(g) if g else None)
     return out
 
 
@@ -63,18 +74,26 @@ def _ymax(items: list[Item]) -> float:
     return max(5.0, *(max(daily_snow(rf), default=0) for _, _, rf, _ in items)) * 1.22
 
 
-def render_all(items: list[Item], days_before: int, stay_days: int, per_image: int = PANELS_PER_IMAGE) -> list[bytes]:
+def render_all(
+    items: list[Item],
+    days_before: int,
+    stay_days: int,
+    per_image: int = PANELS_PER_IMAGE,
+    gust_kmh: float = 70.0,
+) -> list[bytes]:
     """Every resort gets a panel; split across several PNGs of up to `per_image` panels each.
     All images share one y-scale so resorts compare across images too."""
     ymax = _ymax(items)
     return [
-        render(items[i : i + per_image], days_before, stay_days, ymax=ymax) for i in range(0, len(items), per_image)
+        render(items[i : i + per_image], days_before, stay_days, ymax=ymax, gust_kmh=gust_kmh) for i in range(0, len(items), per_image)
     ]
 
 
-def render(items: list[Item], days_before: int, stay_days: int, ymax: float | None = None) -> bytes:
+def render(
+    items: list[Item], days_before: int, stay_days: int, ymax: float | None = None, gust_kmh: float = 70.0
+) -> bytes:
     n = len(items)
-    fig, axes = plt.subplots(n, 1, figsize=(9, 3.0 * n + 0.3), sharex=True, squeeze=False)
+    fig, axes = plt.subplots(n, 1, figsize=(9, 3.3 * n + 0.3), sharex=True, squeeze=False)
     fig.patch.set_facecolor(SURFACE)
     snows = [daily_snow(rf) for _, _, rf, _ in items]
     ymax = ymax or _ymax(items)  # shared scale so panels compare
@@ -104,6 +123,25 @@ def render(items: list[Item], days_before: int, stay_days: int, ymax: float | No
                     fontweight="bold" if i else "normal",
                 )
 
+        # wind row under the day labels: max summit gust, km/h
+        wind_y = -0.22
+        ax.text(-0.025, wind_y, "gust\nkm/h", transform=ax.transAxes, ha="right", va="center", fontsize=6.5, color=MUTED)
+        for d, g in zip(rf.dates, daily_gust(rf)):
+            if g is None:
+                continue
+            windy = g > gust_kmh
+            ax.annotate(
+                f"{g:.0f}",
+                (d, wind_y),
+                xycoords=("data", "axes fraction"),
+                ha="center",
+                va="center",
+                fontsize=7.5,
+                color=WINDY if windy else TEXT_2,
+                fontweight="bold" if windy else "normal",
+                annotation_clip=False,
+            )
+
         ax.set_title(
             f"{name} — arrive {ds.arrival:%a %d %b} · ~{ds.snow_cm:.0f} cm in window",
             loc="left",
@@ -129,12 +167,13 @@ def render(items: list[Item], days_before: int, stay_days: int, ymax: float | No
     fig.text(
         0.01,
         0.005,
-        "Bars: forecast new snow per day at mid-mountain (model mean; ensemble median beyond ~10 days). "
+        "Bars: forecast new snow per day at mid-mountain (model mean; ensemble median beyond ~10 days).\n"
+        f"Gust: max summit wind, red = above {gust_kmh:.0f} km/h (likely lift holds). "
         "Snow depth: resort report (snow-forecast.com).",
         fontsize=6.5,
         color=TEXT_2,
     )
-    fig.tight_layout(rect=(0, 0.02, 1, 1), h_pad=1.2)
+    fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=1.6)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=150, facecolor=SURFACE)
     plt.close(fig)

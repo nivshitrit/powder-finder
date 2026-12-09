@@ -61,3 +61,9 @@ def test_render_all_splits_into_images(quiet):
     pngs = chart.render_all(items, 3, 6, per_image=4)
     assert len(pngs) == 2
     assert all(p[:8] == b"\x89PNG\r\n\x1a\n" for p in pngs)
+
+
+def test_daily_gust(quiet):
+    gusts = chart.daily_gust(quiet)
+    assert len(gusts) == len(quiet.dates)
+    assert gusts[0] is not None and gusts[0] > 0

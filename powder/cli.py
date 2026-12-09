@@ -168,6 +168,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             ],
             cfg.score.days_before,
             cfg.score.stay_days,
+            gust_kmh=cfg.score.gust_kmh,
         )
 
         # 7 notify — always keep a copy of what was (or would have been) sent
