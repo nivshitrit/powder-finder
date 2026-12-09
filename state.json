@@ -1,8 +1,8 @@
 {
- "last_run": "2026-12-08T17:18+02:00",
+ "last_run": "2026-12-09T19:44+02:00",
  "price_cache": {
   "flights|serpapi|TLV|INN,MUC,ZRH|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
+   "at": "2026-12-09T19:44:47.580231+02:00",
    "data": [
     {
      "airlines": "Israir Airlines",
@@ -10,7 +10,7 @@
      "duration_min": 250,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 404.0,
+     "price_pp_eur": 406.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -21,7 +21,7 @@
      "duration_min": 250,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 437.0,
+     "price_pp_eur": 481.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -32,7 +32,7 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 566.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -43,7 +43,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 566.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -54,7 +54,7 @@
      "duration_min": 250,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 535.0,
+     "price_pp_eur": 586.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -62,7 +62,7 @@
    ]
   },
   "flights|serpapi|TLV|INN,MUC,ZRH|2026-12-12|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
+   "at": "2026-12-09T19:44:47.580231+02:00",
    "data": [
     {
      "airlines": "Lufthansa",
@@ -92,7 +92,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEyKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-12",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 537.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -103,7 +103,7 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTEyKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-12",
-     "price_pp_eur": 634.0,
+     "price_pp_eur": 566.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -111,7 +111,7 @@
    ]
   },
   "flights|serpapi|TLV|ZRH|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
+   "at": "2026-12-09T19:44:47.580231+02:00",
    "data": [
     {
      "airlines": "SWISS",
@@ -119,7 +119,7 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xOCgAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 510.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -130,7 +130,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTExKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xOCgAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-11",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 510.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -138,7 +138,7 @@
    ]
   },
   "flights|serpapi|TLV|ZRH|2026-12-12|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
+   "at": "2026-12-09T19:44:47.580231+02:00",
    "data": [
     {
      "airlines": "SWISS",
@@ -146,7 +146,7 @@
      "duration_min": 265,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTEyKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xOCgAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-12",
-     "price_pp_eur": 482.0,
+     "price_pp_eur": 537.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
@@ -157,185 +157,10 @@
      "duration_min": 260,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI2LTEyLTEyKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNi0xMi0xOCgAagcIARIDWlJIcgcIARIDVExWQAFAAUABQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-12",
-     "price_pp_eur": 634.0,
+     "price_pp_eur": 566.0,
      "provider": "serpapi",
      "ret_date": "2026-12-18",
      "stops": 0
-    }
-   ]
-  },
-  "lodging|andermatt|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
-   "data": [
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 3.5,
-     "link": "https://www.bluepillow.com/search/6ae3c79df23207e74e79be4c?dest=bkng&cat=House&p_id=589de9bf7c00cb10c8d99780&language=en",
-     "name": "Sleep here - Two-Bedroom Apartment",
-     "price_per_night_eur": 245.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 6
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.3,
-     "link": "https://www.google.com/travel/search?q=Alpenheim%20Apartment%20Andermatt",
-     "name": "Alpenheim Apartment",
-     "price_per_night_eur": 252.0,
-     "rating": 4.5636363,
-     "reviews": 11,
-     "sleeps": 6
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.6,
-     "link": "https://www.google.com/travel/search?q=Oberalp%20Apartment%20Andermatt",
-     "name": "Oberalp Apartment",
-     "price_per_night_eur": 265.0,
-     "rating": 4.775,
-     "reviews": 20,
-     "sleeps": 8
-    }
-   ]
-  },
-  "lodging|engelberg|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
-   "data": [
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 1.6,
-     "link": "https://www.interhome.com/CH6390.758.1?partnerid=IH1000229&utm_source=google&utm_medium=hotelads&utm_content=ad&utm_campaign=",
-     "name": "Neuschwändi 5 Appartement/Fewo 4-Bettwohnung",
-     "price_per_night_eur": 150.0,
-     "rating": 4.2413793,
-     "reviews": 29,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.5,
-     "link": "https://www.interhome.com/CH6390.911.1?partnerid=IH1000229&utm_source=google&utm_medium=hotelads&utm_content=ad&utm_campaign=",
-     "name": "Sunnmatt West Wohnung 721 Appartement/Fewo 4-Bettwohnung",
-     "price_per_night_eur": 173.0,
-     "rating": 4.839394,
-     "reviews": 66,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 1.6,
-     "link": "https://www.interhome.com/CH6390.927.1?partnerid=IH1000229&utm_source=google&utm_medium=hotelads&utm_content=ad&utm_campaign=",
-     "name": "Hostattstrasse 20 Appartement/Fewo 4-Bettwohnung",
-     "price_per_night_eur": 183.0,
-     "rating": 4.7629633,
-     "reviews": 27,
-     "sleeps": 4
-    }
-   ]
-  },
-  "lodging|ischgl|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
-   "data": [
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.3,
-     "link": "https://direct.bookingandmore.com/accommodation/242922f4-db95-49b0-804a-45cbdf3d2b91?dbCodeSPId=ISC5DF54709-FD6B-4380-A9E5-050081E54FA9&productIds=E68C8355-5E9F-4BDC-98DE-8D67BE1DFD19&lang=en",
-     "name": "Jungmann - \"TOP 4\"/2 Bedrooms/eat-in kitchen/shower/bath/toilet",
-     "price_per_night_eur": 320.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.4,
-     "link": "https://www.google.com/travel/search?q=Fortuna%20Ischgl",
-     "name": "Fortuna",
-     "price_per_night_eur": 777.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 8
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.2,
-     "link": "https://direct.bookingandmore.com/accommodation/242922f4-db95-49b0-804a-45cbdf3d2b91?dbCodeSPId=ISCA645975E-96A8-4E5B-B607-7D2D0CB2F885&productIds=7403B610-E53C-4095-8D8F-978D4FB965CC&lang=en",
-     "name": "Chalet Ischgl - Modern Luxury Residences - Apartment Deluxe 2",
-     "price_per_night_eur": 986.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 6
-    }
-   ]
-  },
-  "lodging|lech-zurs|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
-   "data": [
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.7,
-     "link": "https://www.google.com/travel/search?q=Hemmile%20-%20Ferienwohnung%20in%20Lech%20Lech%20am%20Arlberg",
-     "name": "Hemmile - Ferienwohnung in Lech",
-     "price_per_night_eur": 332.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.6,
-     "link": "https://www.google.com/travel/search?q=Haus%20Ricarda%20Lech%20am%20Arlberg",
-     "name": "Haus Ricarda",
-     "price_per_night_eur": 399.0,
-     "rating": 4.6099997,
-     "reviews": 25,
-     "sleeps": 10
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 0.7,
-     "link": "https://www.bluepillow.com/search/5943924b7c00cb0e6439b0cc?dest=bkng&cat=House&p_id=589de9ba7c00cb10c8d9973a&language=en",
-     "name": "Soldanella - Two-Bedroom Standard Apartment",
-     "price_per_night_eur": 440.0,
-     "rating": 5,
-     "reviews": 8,
-     "sleeps": 5
-    }
-   ]
-  },
-  "lodging|st-anton|2026-12-11|2026-12-18|4": {
-   "at": "2026-12-08T17:18:23.562985+02:00",
-   "data": [
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 3.2,
-     "link": "https://www.google.com/travel/search?q=Appartement%20Untergand%20St.%20Anton%20am%20Arlberg",
-     "name": "Appartement Untergand",
-     "price_per_night_eur": 257.0,
-     "rating": null,
-     "reviews": null,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 1.1,
-     "link": "https://www.google.com/travel/search?q=Haus%20Anton%20Schranz%20-%20Two-Bedroom%20Apartment%20with%20Balcony%20St.%20Anton%20am%20Arlberg",
-     "name": "Haus Anton Schranz - Two-Bedroom Apartment with Balcony",
-     "price_per_night_eur": 279.0,
-     "rating": 4.56,
-     "reviews": 35,
-     "sleeps": 4
-    },
-    {
-     "kind": "vacation rental",
-     "km_from_lifts": 1.4,
-     "link": "https://www.google.com/travel/search?q=Jewel%20in%20the%20heart%20of%20St.%20Anton%21%20St.%20Anton%20am%20Arlberg",
-     "name": "Jewel in the heart of St. Anton!",
-     "price_per_night_eur": 282.0,
-     "rating": 4.74898,
-     "reviews": 98,
-     "sleeps": 4
     }
    ]
   }
@@ -371,6 +196,12 @@
      "at": "2026-12-08T17:18+02:00",
      "score": 57.6,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 51.2,
+     "stage": "GO"
     }
    ]
   },
@@ -392,38 +223,26 @@
      "at": "2026-12-08T17:18+02:00",
      "score": 48.3,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 50.7,
+     "stage": "GO"
     }
    ]
   },
   "engelberg": {
-   "alerted_at": "2026-12-06T14:51+02:00",
-   "alerted_score": 70.2,
+   "alerted_at": "2026-12-09T19:44+02:00",
+   "alerted_score": 42.0,
    "alerted_stage": "GO",
-   "arrival": "2026-12-12",
-   "first_seen": "2026-12-06T00:35+02:00",
+   "arrival": "2026-12-17",
+   "first_seen": "2026-12-09T19:44+02:00",
    "history": [
     {
-     "arrival": "2026-12-11",
-     "at": "2026-12-06T00:35+02:00",
-     "score": 54.2,
-     "stage": "GO"
-    },
-    {
-     "arrival": "2026-12-11",
-     "at": "2026-12-06T14:51+02:00",
-     "score": 70.2,
-     "stage": "GO"
-    },
-    {
-     "arrival": "2026-12-12",
-     "at": "2026-12-07T00:37+02:00",
-     "score": 60.3,
-     "stage": "GO"
-    },
-    {
-     "arrival": "2026-12-12",
-     "at": "2026-12-08T17:18+02:00",
-     "score": 48.0,
+     "arrival": "2026-12-17",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 42.0,
      "stage": "GO"
     }
    ]
@@ -458,6 +277,12 @@
      "at": "2026-12-08T17:18+02:00",
      "score": 56.1,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 64.7,
+     "stage": "GO"
     }
    ]
   },
@@ -485,6 +310,12 @@
      "at": "2026-12-08T17:18+02:00",
      "score": 36.5,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 56.3,
+     "stage": "GO"
     }
    ]
   },
@@ -500,6 +331,27 @@
      "at": "2026-12-08T17:18+02:00",
      "score": 84.2,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 87.2,
+     "stage": "GO"
+    }
+   ]
+  },
+  "mayrhofen": {
+   "alerted_at": "2026-12-09T19:44+02:00",
+   "alerted_score": 29.7,
+   "alerted_stage": "GO",
+   "arrival": "2026-12-12",
+   "first_seen": "2026-12-09T19:44+02:00",
+   "history": [
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 29.7,
+     "stage": "GO"
     }
    ]
   },
@@ -514,6 +366,12 @@
      "arrival": "2026-12-12",
      "at": "2026-12-08T17:18+02:00",
      "score": 37.6,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 43.9,
      "stage": "GO"
     }
    ]
@@ -547,6 +405,12 @@
      "arrival": "2026-12-12",
      "at": "2026-12-08T17:18+02:00",
      "score": 69.5,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-12",
+     "at": "2026-12-09T19:44+02:00",
+     "score": 77.3,
      "stage": "GO"
     }
    ]
