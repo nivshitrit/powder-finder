@@ -17,7 +17,7 @@ from powder.lodging import make_lodging, stays_for_resort
 from powder.notify import Telegram, format_messages
 from powder.rank import Trip, build_trip, by_flight
 from powder.score import STAGE_RANK, DateScore, best, score_resort
-from powder.state import load_state, mark_alerted, prune, save_state, update_storms
+from powder.state import load_state, mark_alerted, prune, save_state, score_trend, update_storms
 
 log = logging.getLogger("powder")
 
@@ -45,6 +45,7 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
         + " ".join(f"{short[m]:>5}" for m in models)
         + f"  {'ens50':>5} {'p10-p90':>9}  {'summit':>6}"
         + f"  {'rain':>4} {'wind':>4} {'base':>5}"
+        + f"  {'snowC':>5} {'sun':>3}"
     )
     lines = [head, "-" * len(head)]
 
@@ -58,7 +59,8 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
             f"{'yes' if ds.stage else '':<5} {ds.score:>5.0f}  {ds.snow_cm:>5.0f}  "
             + " ".join(f(ds.det_cm.get(m), 5) for m in models)
             + f"  {f(ds.ens_median, 5)} {spread:>9}"
-            + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}{'r' if ds.base_src == 'resort' else ''}"
+            + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}{'r' if ds.base_src == 'resort' else ' '}"
+            + f" {f(ds.snow_temp_c, 5)} {len(ds.bluebird_days):>3}"
         )
     return "\n".join(lines)
 
@@ -104,7 +106,9 @@ def _price_and_build(
 ) -> list[Trip]:
     pc = cfg.pricing
     flight_p = make_provider(cfg) if pricing else None
-    lodging_p = make_lodging(cfg) if pricing else None
+    # stays only matter for the flight + stay sheet or a total-price budget; otherwise don't spend searches on them
+    need_stays = cfg.rank.flight_stay_message or (cfg.budget.max_eur_pp is not None and cfg.budget.price == "total")
+    lodging_p = make_lodging(cfg) if pricing and need_stays else None
     to_price = triggered[: pc.max_resorts_per_run]
     priced = {ds.resort_id for ds in to_price}
 
@@ -128,6 +132,7 @@ def _price_and_build(
             )
         trip = build_trip(r, ds, flights, stays, cfg, reason=reasons.get(ds.resort_id, ""))
         trip.searched = ds.resort_id in priced and flight_p is not None
+        trip.trend = score_trend(st, ds.resort_id)
         trips.append(trip)
     return trips
 
@@ -158,9 +163,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         reasons = {ds.resort_id: reason for ds, reason in alerts}
         trips = _price_and_build(triggered, reasons, by_id, cfg, st, now, pricing=not args.no_pricing)
         messages = format_messages(trips, cfg, dry_run=args.dry_run)
-        # TEMP: only send the "sorted by flight price" message; the "flight + stay" one is disabled for now.
-        # Remove this line to bring it back.
-        messages = messages[:1]
+        if not cfg.rank.flight_stay_message:
+            messages = messages[:1]
         # charts: every triggered (GO) resort, cheapest flight first, up to 4 panels per image
         pngs = chart.render_all(
             [

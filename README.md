@@ -67,13 +67,20 @@ For arrival day D (first ski day) the window is **[D-3, D+5]**: the 3 days befor
 All values are at **mid-mountain elevation**, so rain in the valley isn't mistaken for no snow.
 
 - **fresh**: total snowfall in the window, per deterministic model and per ensemble member.
-- **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor (×0.75 under 50 cm, ×1.1 at 150 cm or more).
-  - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid.
+- **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor (×0.75 under 50 cm, ×1.1 at 150 cm or more) × snow quality × bluebird bonus.
+  - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid. It only counts once ≥ 10 cm has fallen earlier in the window: rain before the storm is harmless, rain on fresh powder ruins it.
+  - snow quality: air temperature at mid while it snowed (weighted by hourly snowfall). ≤ −8 °C = dry powder ×1.1, above −2 °C = heavy, wet snow ×0.85.
+  - bluebird day: a ski day with sunshine ≥ 60 % of daylight after ≥ 20 cm fell in the window, and no wind hold. +3 % each, at most +12 %.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
   - thin base: projected snow depth at mid on day D < 50 cm. Projected = the resort-reported depth today (mean of top and bottom, from snow-forecast.com) + half of the forecast snowfall from today to D (fresh snow settles). If a resort has no report, it falls back to the model snow depth; models put it on their own grid, which is often lower than mid-mountain, so the code takes the most generous model. In the `forecast-only` table, a base ending in `r` came from the resort report.
 - **alert** (`alerts.go` in the config): at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.
 - A model or member counts for D only if it covers **[D-3, D+1]**. Days past its horizon count as 0.
   ICON only reaches about 7 days, so alerts at leads 6–8 effectively needs ECMWF and GFS to agree.
+
+**Alert entry**: flight price, then snow + score + quality, the ensemble's chance of ≥ 50 cm with its likely
+(p10–p90) range (🟢 ≥ 70 %, 🟡 ≥ 40 %, 🔴 below), ☀️ bluebird days, warnings, and the storm's
+score over the last runs (📈 strengthening, ➡️ steady, 📉 fading). Lodging is only searched when
+`rank.flight_stay_message` is on or a total-price budget is set.
 
 **Dedupe**: each resort tracks one storm, and a best arrival date within ±3 days counts as the same storm. It
 alerts on a new storm, or when the score rises ≥ 25 %. If Telegram fails, the alert retries on the next run.

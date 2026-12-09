@@ -280,3 +280,53 @@ def test_split_message_keeps_every_entry():
     assert all(len(c) <= 4096 for c in chunks)
     assert "\n\n".join(chunks) == text  # nothing dropped, only split between entries
     assert split_message("short") == ["short"]
+
+
+def test_entry_shows_score_confidence_bluebird_and_trend(cfg):
+    from powder.notify import flight_entry
+
+    t = _trip(cfg, "verbier", 80, flight_pp=300)
+    t.ds.ens_p_go, t.ds.ens_p10, t.ds.ens_p90 = 0.85, 48, 112
+    t.ds.quality, t.ds.snow_temp_c = "cold", -9.4
+    t.ds.bluebird_days = [date(2026, 12, 6)]
+    t.trend = [55.0, 68.0, 80.0]
+    t.reason = "new"
+    e = flight_entry(1, t, cfg)
+    assert "score 80" in e and "🥶 dry powder (-9°C)" in e
+    assert "🟢 85% chance of ≥50 cm · likely 48–112 cm" in e
+    assert "☀️ Bluebird days: Sun 06" in e
+    assert "📈 55 → 68 → 80 · new" in e
+
+
+def test_entry_without_ensemble_or_history_stays_short(cfg):
+    from powder.notify import flight_entry
+
+    e = flight_entry(1, _trip(cfg, "verbier", 80, flight_pp=300), cfg)
+    assert "chance" not in e and "📈" not in e and "➡️" not in e and "☀️" not in e
+
+
+def test_score_trend(cfg):
+    from powder.state import score_trend
+
+    st = load_state(ROOT / "nonexistent.json")
+    assert score_trend(st, "chamonix") == []
+    for sc in (40, 50, 55, 60, 70):
+        update_storms(st, [ds(score=sc)], NOW, cfg)
+    assert score_trend(st, "chamonix") == [50, 55, 60, 70]
+
+
+def test_lodging_not_searched_when_stay_sheet_is_off(cfg, monkeypatch):
+    from powder import cli
+    from powder.config import load_resorts
+
+    calls = []
+    monkeypatch.setattr(cli, "make_provider", lambda c: None)
+    monkeypatch.setattr(cli, "make_lodging", lambda c: calls.append(1))
+    resorts = {r.id: r for r in load_resorts()}
+    st = load_state(ROOT / "nonexistent.json")
+    assert not cfg.rank.flight_stay_message and cfg.budget.max_eur_pp is None
+    cli._price_and_build([ds()], {}, resorts, cfg, st, NOW, pricing=True)
+    assert calls == []
+    cfg.rank.flight_stay_message = True
+    cli._price_and_build([ds()], {}, resorts, cfg, st, NOW, pricing=True)
+    assert calls == [1]

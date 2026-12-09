@@ -62,8 +62,8 @@ def test_rain_at_mid_blocks_go(quiet, chamonix, cfg):
             s.freezing_max[i] = 3000.0
             s.rain_mid[i] = 0.0  # rain detected via freezing level even if the model calls it snow
     ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
-    assert ds.rain_days == 4
-    assert ds.rain_factor == cfg.score.rain_floor
+    assert ds.rain_days == 3  # day 3 is before any snow fell, so it doesn't count; 4, 5, 6 rain on fresh snow
+    assert ds.rain_factor == 1 - 3 * cfg.score.rain_day_penalty
     assert ds.models_over == 3  # raw snow still looks great…
     assert ds.stage is None  # …but the penalised score doesn't pass
 
@@ -135,3 +135,60 @@ def test_deep_base_bonus(quiet, chamonix, cfg):
     assert normal.base_factor == 1.0
     assert deep.base_cm >= cfg.score.deep_base_cm and deep.base_factor == cfg.score.deep_base_factor
     assert abs(deep.score - normal.score * cfg.score.deep_base_factor) < 0.2
+
+
+def _set(rf, attr, values: dict[int, float | None]):
+    """Set a per-day series (day index -> value) on every deterministic model, creating it if missing."""
+    for s in rf.det.values():
+        series = getattr(s, attr)
+        if not series:
+            series.extend([None] * len(rf.dates))
+        for i, v in values.items():
+            series[i] = v
+
+
+def test_rain_before_the_storm_is_harmless(quiet, chamonix, cfg):
+    rf = with_storm(quiet, {5: 30.0, 6: 30.0}, ensemble=True)  # dump on D, D+1
+    for s in rf.det.values():
+        s.rain_mid[2] = s.rain_mid[3] = 12.0  # rain on D-3, D-2: before any snow
+    before = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert before.rain_days == 0 and before.rain_factor == 1.0
+    for s in rf.det.values():
+        s.rain_mid[8] = 12.0  # rain on D+3, after the dump
+    after = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert after.rain_days == 1 and after.score < before.score
+
+
+def test_ensemble_chance_of_go(quiet, chamonix, cfg):
+    ds = score_date(with_storm(quiet, STORM, ensemble=True), chamonix, LEAD5, TODAY, cfg)
+    assert ds.ens_p_go is not None and 0.9 <= ds.ens_p_go <= 1.0
+    quiet_ds = score_date(quiet, chamonix, LEAD5, TODAY, cfg)
+    assert quiet_ds.ens_p_go is not None and quiet_ds.ens_p_go < 0.1
+
+
+def test_snow_quality_from_temperature(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    plain = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert plain.quality is None and plain.snow_temp_c is None  # no temperature data -> no judgement
+
+    _set(rf, "snow_temp_c", {3: -11.0, 4: -9.0})
+    cold = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert cold.quality == "cold" and cold.snow_temp_c <= cfg.score.cold_snow_c
+    assert abs(cold.score - plain.score * cfg.score.cold_snow_factor) < 0.2
+
+    _set(rf, "snow_temp_c", {3: -1.0, 4: -0.5})
+    heavy = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert heavy.quality == "heavy" and heavy.score < plain.score
+
+
+def test_bluebird_days_after_the_storm(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    base = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    _set(rf, "sun_frac", {i: 0.0 for i in range(len(rf.dates))} | {2: 0.9, 5: 0.9, 6: 0.8})
+    ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert [(d - TODAY).days for d in ds.bluebird_days] == [5, 6]  # day 2 is before arrival and before the snow
+    assert ds.bluebird_factor == 1 + 2 * cfg.score.bluebird_day_bonus
+    assert ds.score > base.score
+    _set(rf, "sun_frac", {i: 0.9 for i in range(len(rf.dates))})
+    capped = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert capped.bluebird_factor == cfg.score.bluebird_max_factor

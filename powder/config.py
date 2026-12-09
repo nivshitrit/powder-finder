@@ -82,6 +82,18 @@ class ScoreCfg(BaseModel):
     thin_base_factor: float = 0.75
     deep_base_cm: float = 150.0  # projected mid-mountain depth on day D at or above this = bonus
     deep_base_factor: float = 1.1
+    # rain only hurts once there's fresh snow to ruin: a rain day counts if >= this much fell earlier in the window
+    rain_on_snow_cm: float = 10.0
+    # snow quality from the snow-weighted air temperature at mid while it snowed
+    cold_snow_c: float = -8.0  # at or below: light, dry powder
+    cold_snow_factor: float = 1.1
+    heavy_snow_c: float = -2.0  # above: dense, wet snow
+    heavy_snow_factor: float = 0.85
+    # bluebird day: a ski day with sunshine >= this share of daylight, after >= bluebird_after_cm fell in the window
+    bluebird_sun_frac: float = 0.6
+    bluebird_after_cm: float = 20.0
+    bluebird_day_bonus: float = 0.03
+    bluebird_max_factor: float = 1.12
 
     @model_validator(mode="after")
     def _check_weights(self) -> "ScoreCfg":
@@ -134,6 +146,9 @@ class PricingCfg(BaseModel):
 
 class RankCfg(BaseModel):
     top_n: int = 5  # entries per sheet (by flight / by flight + stay)
+    # Send the second "flight + stay" sheet. When off, lodging isn't searched either (saves SerpApi quota),
+    # unless a total-price budget needs it.
+    flight_stay_message: bool = False
 
 
 class BudgetCfg(BaseModel):

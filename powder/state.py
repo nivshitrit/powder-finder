@@ -98,3 +98,9 @@ def mark_alerted(st: dict[str, Any], alerts: list[tuple[DateScore, str]], now: d
         rec["alerted_stage"] = ds.stage
         rec["alerted_score"] = ds.score
         rec["alerted_at"] = now.isoformat(timespec="minutes")
+
+
+def score_trend(st: dict[str, Any], resort_id: str, n: int = 4) -> list[float]:
+    """The tracked storm's score over the last n runs (oldest first), including the current one."""
+    rec = st["storms"].get(resort_id)
+    return [h["score"] for h in rec["history"][-n:]] if rec else []

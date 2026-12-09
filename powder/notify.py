@@ -32,13 +32,37 @@ def _a(url: str, text: str) -> str:
 
 
 def _snow_line(ds: DateScore, cfg: Config) -> str:
-    return f"❄️ {ds.snow_cm:.0f} cm"
+    parts = [f"❄️ {ds.snow_cm:.0f} cm", f"score {ds.score:.0f}"]
+    if ds.quality == "cold":
+        parts.append(f"🥶 dry powder ({ds.snow_temp_c:.0f}°C)")
+    elif ds.quality == "heavy":
+        parts.append(f"💧 heavy snow ({ds.snow_temp_c:.0f}°C)")
+    return " · ".join(parts)
+
+
+def _confidence_line(ds: DateScore, cfg: Config) -> str:
+    """Ensemble agreement: chance of >= go.cm and the likely (p10-p90) range."""
+    if ds.ens_p_go is None:
+        return ""
+    p = ds.ens_p_go
+    dot = "🟢" if p >= 0.7 else "🟡" if p >= 0.4 else "🔴"
+    return f"{dot} {p:.0%} chance of ≥{cfg.alerts.go.cm:.0f} cm · likely {ds.ens_p10:.0f}–{ds.ens_p90:.0f} cm"
+
+
+def _bluebird_line(ds: DateScore) -> str:
+    """Sunny ski days after the snow fell."""
+    return ("☀️ Bluebird days: " + " · ".join(f"{d:%a %d}" for d in ds.bluebird_days)) if ds.bluebird_days else ""
+
+
+def _ds_lines(ds: DateScore, cfg: Config) -> list[str]:
+    lines = [_snow_line(ds, cfg), _confidence_line(ds, cfg), _bluebird_line(ds), _warnings(ds)]
+    return ["   " + x for x in lines if x]
 
 
 def _warnings(ds: DateScore) -> str:
     warn = []
     if ds.rain_days:
-        warn.append(f"🌧 {ds.rain_days} rain day(s) at mid")
+        warn.append(f"🌧 {ds.rain_days} day(s) of rain on fresh snow")
     if ds.wind_days:
         warn.append(f"💨 {ds.wind_days} windy day(s)")
     if ds.base_factor > 1:
@@ -52,8 +76,18 @@ def _title(t: Trip) -> str:
     return f"<b>{_e(t.resort.name)}</b>"
 
 
+def _trend(t: Trip) -> str:
+    """Score of this storm over the last runs: a forecast that keeps strengthening is more trustworthy."""
+    if len(t.trend) < 2:
+        return ""
+    first, last = t.trend[0], t.trend[-1]
+    arrow = "📈" if last >= first * 1.1 else "📉" if last <= first * 0.9 else "➡️"
+    return f"{arrow} " + " → ".join(f"{v:.0f}" for v in t.trend)
+
+
 def _reason_line(t: Trip) -> list[str]:
-    return ["   " + _e(t.reason)] if t.reason else []
+    parts = [x for x in (_trend(t), _e(t.reason)) if x]
+    return ["   " + " · ".join(parts)] if parts else []
 
 
 def _dm(iso: str) -> str:
@@ -78,9 +112,7 @@ def _links(t: Trip, *keys: str) -> list[str]:
 
 def flight_entry(i: int, t: Trip, cfg: Config) -> str:
     lines = [f"<b>{i}.</b> {_title(t)} · <b>€{t.flight_pp:.0f}</b>", "   " + _flight_line(t, cfg)]
-    lines.append("   " + _snow_line(t.ds, cfg))
-    if w := _warnings(t.ds):
-        lines.append("   " + w)
+    lines += _ds_lines(t.ds, cfg)
     lines += _reason_line(t)
     lines += _links(t, "flights", "airbnb", "booking")
     return "\n".join(lines)
@@ -103,7 +135,7 @@ def total_entry(i: int, t: Trip, cfg: Config) -> str:
 
 
 def unpriced_entry(t: Trip, cfg: Config) -> str:
-    lines = [f"• {_title(t)}", "   " + _snow_line(t.ds, cfg), *_reason_line(t)]
+    lines = [f"• {_title(t)}", *_ds_lines(t.ds, cfg), *_reason_line(t)]
     return "\n".join(lines + _links(t, "flights", "airbnb", "booking"))
 
 

@@ -33,6 +33,9 @@ class ModelSeries:
     depth_mid_cm: Series  # cm, end-of-day snow depth (from hourly)
     gust_summit: Series  # km/h
     snow_summit: Series  # cm
+    # Optional extras (empty in backtests / old fixtures; scoring treats a missing value as unknown)
+    snow_temp_c: Series = field(default_factory=list)  # snow-weighted air temp at mid while it snowed (°C)
+    sun_frac: Series = field(default_factory=list)  # sunshine / daylight duration, 0..1
 
 
 @dataclass
@@ -112,6 +115,23 @@ def _hourly_to_daily(times: list[str], values: Series, how: str) -> dict[str, fl
     return out
 
 
+MIN_SNOW_FOR_TEMP_CM = 0.5
+
+
+def _snow_temp_daily(times: list[str], snow: Series, temp: Series) -> dict[str, float | None]:
+    """Per day: air temperature weighted by hourly snowfall (None when < 0.5 cm fell)."""
+    acc: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    for t, s_, tc in zip(times, snow, temp):
+        if s_ and tc is not None:
+            acc[t[:10]][0] += s_
+            acc[t[:10]][1] += s_ * tc
+    return {d: (st / sn if sn >= MIN_SNOW_FOR_TEMP_CM else None) for d, (sn, st) in acc.items()}
+
+
+def _ratio(num: Series, den: Series) -> Series:
+    return [n / d if n is not None and d else None for n, d in zip(num, den)]
+
+
 # ------------------------------------------------------------------- fetch
 
 
@@ -126,8 +146,8 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
             {
                 **_coords(resorts, "mid"),
                 **common,
-                "daily": "snowfall_sum,rain_sum,precipitation_sum",
-                "hourly": "freezing_level_height,snow_depth",
+                "daily": "snowfall_sum,rain_sum,precipitation_sum,sunshine_duration,daylight_duration",
+                "hourly": "freezing_level_height,snow_depth,snowfall,temperature_2m",
             },
             cfg.cache_ttl_minutes,
         )
@@ -151,6 +171,8 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
             depth = _hourly_to_daily(h["time"], _var(h, "snow_depth", model, single), "last")
             gust = _var(s["daily"], "wind_gusts_10m_max", model, single)
             ssnow = _var(s["daily"], "snowfall_sum", model, single)
+            hsnow = _var(h, "snowfall", model, single)
+            stemp = _snow_temp_daily(h["time"], hsnow, _var(h, "temperature_2m", model, single))
             rf.det[model] = ModelSeries(
                 snow_mid=_var(m["daily"], "snowfall_sum", model, single),
                 rain_mid=_var(m["daily"], "rain_sum", model, single),
@@ -159,6 +181,11 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
                 depth_mid_cm=[(depth[d] * 100 if depth.get(d) is not None else None) for d in day_strs],
                 gust_summit=[gust[s_index[d]] if d in s_index else None for d in day_strs],
                 snow_summit=[ssnow[s_index[d]] if d in s_index else None for d in day_strs],
+                snow_temp_c=[stemp.get(d) for d in day_strs],
+                sun_frac=_ratio(
+                    _var(m["daily"], "sunshine_duration", model, single),
+                    _var(m["daily"], "daylight_duration", model, single),
+                ),
             )
         out[resort.id] = rf
     return out

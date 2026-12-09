@@ -28,6 +28,17 @@ score:
   thin_base_factor: 0.75
   deep_base_cm: 150     # deep base (off-piste fully covered) -> small bonus
   deep_base_factor: 1.1
+  rain_on_snow_cm: 10   # rain only counts once >= 10 cm fell earlier in the window (rain before the storm is harmless)
+  # snow quality: snow-weighted air temperature at mid while it snowed
+  cold_snow_c: -8       # <= -8 °C: light, dry powder -> bonus
+  cold_snow_factor: 1.1
+  heavy_snow_c: -2      # > -2 °C: dense, wet snow -> penalty
+  heavy_snow_factor: 0.85
+  # bluebird: sunny ski day (>= 60 % of daylight) after >= 20 cm fell -> +3 % each, at most +12 %
+  bluebird_sun_frac: 0.6
+  bluebird_after_cm: 20
+  bluebird_day_bonus: 0.03
+  bluebird_max_factor: 1.12
 
 alerts:
   go:                   # deterministic models agree, close in
@@ -64,6 +75,8 @@ pricing:
 
 rank:
   top_n: 5              # entries per Telegram sheet: (1) by flight price, (2) by flight + stay
+  flight_stay_message: false  # send sheet (2). Off = lodging isn't searched either (saves SerpApi quota),
+                              # unless budget.price is "total" and a budget is set
 
 budget:
   max_eur_pp: null      # e.g. 600 — per person, EUR. null = off (report sent as usual, nobody tagged)

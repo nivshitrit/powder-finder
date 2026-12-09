@@ -33,6 +33,7 @@ class DateScore:
     ens_p10: float | None = None
     ens_p90: float | None = None
     ens_members: int = 0
+    ens_p_go: float | None = None  # share of ensemble members with >= go.cm in the window
     summit_cm: float | None = None
     snow_cm: float = 0.0  # best estimate of fresh snow in window (deterministic mean)
     weighted_cm: float = 0.0
@@ -43,6 +44,11 @@ class DateScore:
     rain_factor: float = 1.0
     wind_factor: float = 1.0
     base_factor: float = 1.0
+    snow_temp_c: float | None = None  # snow-weighted air temperature at mid while it snowed in the window
+    quality: str | None = None  # "cold" (light powder) | "heavy" (dense, wet) | None
+    quality_factor: float = 1.0
+    bluebird_days: list[date] = field(default_factory=list)  # sunny ski days after the snow fell
+    bluebird_factor: float = 1.0
     score: float = 0.0
     stage: str | None = None
     models_over: int = 0  # deterministic models with >= go.cm
@@ -72,7 +78,17 @@ def _day_values(rf: ResortForecast, attr: str, day: date) -> list[float]:
         i = rf.dates.index(day)
     except ValueError:
         return []
-    return [v for s in rf.det.values() if (v := getattr(s, attr)[i]) is not None]
+    out = []
+    for s in rf.det.values():
+        series = getattr(s, attr)
+        if i < len(series) and (v := series[i]) is not None:
+            out.append(v)
+    return out
+
+
+def _day_mean(rf: ResortForecast, attr: str, day: date) -> float | None:
+    vals = _day_values(rf, attr, day)
+    return statistics.mean(vals) if vals else None
 
 
 def _quantile(xs: list[float], q: float) -> float:
@@ -149,6 +165,7 @@ def score_date(
         ds.ens_median = round(statistics.median(ens_raw), 1)
         ds.ens_p10 = round(_quantile(ens_raw, 0.1), 1)
         ds.ens_p90 = round(_quantile(ens_raw, 0.9), 1)
+        ds.ens_p_go = round(sum(v >= al.go.cm for v in ens_raw) / len(ens_raw), 2)
 
     # best estimate: deterministic consensus, ensemble median as a fallback
     if det_raw:
@@ -158,9 +175,12 @@ def score_date(
         ds.snow_cm = statistics.median(ens_raw)
         ds.weighted_cm = statistics.median(ens_wtd)
 
-    # penalties (deterministic consensus per day)
+    # per-day consensus (deterministic-model mean)
+    fallen = 0.0  # window snow before the current day
+    temp_w = temp_sum = 0.0
     for k in range(sc.days_before + sc.stay_days):
         day = start + timedelta(days=k)
+        snow = _day_mean(rf, "snow_mid", day) or 0.0
         rain = _day_values(rf, "rain_mid", day)
         precip = _day_values(rf, "precip_mid", day)
         frz = _day_values(rf, "freezing_max", day)
@@ -171,12 +191,28 @@ def score_date(
             and statistics.mean(precip) >= sc.rain_mm
             and statistics.mean(frz) - SNOWLINE_BELOW_FREEZING_M > resort.mid
         )
-        if rainy or warm_wet:
+        # rain before the storm just firms up the base; rain on fresh snow ruins it
+        if (rainy or warm_wet) and fallen >= sc.rain_on_snow_cm:
             ds.rain_days += 1
+        if (t := _day_mean(rf, "snow_temp_c", day)) is not None and snow > 0:
+            temp_w += snow
+            temp_sum += snow * t
         if k >= sc.days_before:  # stay days only
             gust = _day_values(rf, "gust_summit", day)
-            if gust and statistics.mean(gust) > sc.gust_kmh:
-                ds.wind_days += 1
+            windy = bool(gust) and statistics.mean(gust) > sc.gust_kmh
+            ds.wind_days += windy
+            sun = _day_mean(rf, "sun_frac", day)
+            if not windy and sun is not None and sun >= sc.bluebird_sun_frac and fallen >= sc.bluebird_after_cm:
+                ds.bluebird_days.append(day)
+        fallen += snow
+
+    if temp_w >= 5:  # enough snow to judge its quality
+        ds.snow_temp_c = round(temp_sum / temp_w, 1)
+        if ds.snow_temp_c <= sc.cold_snow_c:
+            ds.quality, ds.quality_factor = "cold", sc.cold_snow_factor
+        elif ds.snow_temp_c > sc.heavy_snow_c:
+            ds.quality, ds.quality_factor = "heavy", sc.heavy_snow_factor
+    ds.bluebird_factor = min(sc.bluebird_max_factor, 1 + sc.bluebird_day_bonus * len(ds.bluebird_days))
 
     ds.base_cm, ds.base_src = projected_base(rf, arrival, today, report)
 
@@ -190,7 +226,9 @@ def score_date(
         ds.base_factor = sc.deep_base_factor
     else:
         ds.base_factor = 1.0
-    ds.score = round(ds.weighted_cm * ds.rain_factor * ds.wind_factor * ds.base_factor, 1)
+    ds.score = round(
+        ds.weighted_cm * ds.rain_factor * ds.wind_factor * ds.base_factor * ds.quality_factor * ds.bluebird_factor, 1
+    )
     ds.snow_cm = round(ds.snow_cm, 1)
     ds.weighted_cm = round(ds.weighted_cm, 1)
 
