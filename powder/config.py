@@ -124,7 +124,7 @@ class FlightsCfg(BaseModel):
     # (outbound offset, return offset) relative to arrival date D
     date_pairs: list[tuple[int, int]] = [(-1, 6), (0, 6)]
     adults_in_search: int | None = None  # None -> group.size
-    price_is_total: bool = True  # SerpApi docs don't say; verify once and flip if needed
+    price_is_total: bool = True  # verified: SerpApi price covers all adults in the search
     max_stops: int = 0  # 0 = direct flights only
     currency: str = "EUR"
 

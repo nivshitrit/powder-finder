@@ -111,7 +111,7 @@ def _links(t: Trip, *keys: str) -> list[str]:
 
 
 def flight_entry(i: int, t: Trip, cfg: Config) -> str:
-    lines = [f"<b>{i}.</b> {_title(t)} · <b>€{t.flight_pp:.0f}</b>", "   " + _flight_line(t, cfg)]
+    lines = [f"<b>{i}.</b> {_title(t)} · <b>€{t.flight_pp:.0f}</b>/pp", "   " + _flight_line(t, cfg)]
     lines += _ds_lines(t.ds, cfg)
     lines += _reason_line(t)
     lines += _links(t, "flights", "airbnb", "booking")
@@ -125,7 +125,7 @@ def total_entry(i: int, t: Trip, cfg: Config) -> str:
     rating = f" · ★{s.rating}" if s.rating else ""
     return "\n".join(
         [
-            f"<b>{i}. €{t.total_pp:.0f}</b> {_title(t)}",
+            f"<b>{i}. €{t.total_pp:.0f}</b>/pp {_title(t)}",
             f"   = ✈️ €{t.flight_pp:.0f} + 🏠 €{t.stay_pp:.0f} ({t.nights} nights)",
             f"   🏠 {_a(s.link, s.name)} · €{s.price_per_night_eur:.0f}/night{km}{rating}",
             *_reason_line(t),

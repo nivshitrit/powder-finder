@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import Any, Protocol
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 import httpx
 
@@ -39,6 +40,63 @@ class FlightProvider(Protocol):
 def google_flights_link(origin: str, dest: str, out: date, ret: date) -> str:
     q = f"Flights from {origin} to {dest} on {out.isoformat()} through {ret.isoformat()}"
     return "https://www.google.com/travel/flights?q=" + quote(q)
+
+
+def _varint(b: bytes, i: int) -> tuple[int, int]:
+    r = shift = 0
+    while True:
+        x = b[i]
+        i += 1
+        r |= (x & 0x7F) << shift
+        shift += 7
+        if x < 0x80:
+            return r, i
+
+
+_PASSENGER_FIELD = 8  # repeated varint in the tfs protobuf, one entry per traveller (1 = adult)
+
+
+def single_passenger_link(url: str) -> str:
+    """Rewrite a Google Flights `tfs=` link to one passenger (tickets are bought individually).
+
+    The search still runs for the whole group, so the fare is one the group can actually get;
+    only the link changes. Links that can't be parsed are returned unchanged.
+    """
+    parts = urlsplit(url)
+    qs = parse_qsl(parts.query, keep_blank_values=True)
+    tfs = next((v for k, v in qs if k == "tfs"), None)
+    if not tfs:
+        return url
+    try:
+        padded = (tfs + "=" * (-len(tfs) % 4)).replace("-", "+").replace("_", "/")
+        b = base64.b64decode(padded, validate=True)
+        out, i, seen_passenger, dropped = bytearray(), 0, False, False
+        while i < len(b):
+            start = i
+            key, i = _varint(b, i)
+            field, wire = key >> 3, key & 7
+            if wire == 0:
+                _, i = _varint(b, i)
+            elif wire == 2:
+                n, i = _varint(b, i)
+                i += n
+            else:  # fixed-width types don't appear in these links
+                return url
+            if i > len(b):
+                return url
+            if field == _PASSENGER_FIELD and wire == 0:
+                if seen_passenger:
+                    dropped = True
+                    continue
+                seen_passenger = True
+            out += b[start:i]
+    except (ValueError, IndexError):  # binascii.Error is a ValueError
+        return url
+    if not dropped:
+        return url
+    new_tfs = base64.urlsafe_b64encode(bytes(out)).decode().rstrip("=")
+    query = urlencode([(k, new_tfs if k == "tfs" else v) for k, v in qs], safe="")
+    return urlunsplit(parts._replace(query=query))
 
 
 # --------------------------------------------------------------------------- SerpApi
@@ -93,7 +151,7 @@ class SerpApiFlights:
                     airlines=", ".join(dict.fromkeys(leg.get("airline", "?") for leg in legs)),
                     stops=len(legs) - 1,
                     duration_min=it.get("total_duration"),
-                    link=meta_url or google_flights_link(origin, dest, out, ret),
+                    link=single_passenger_link(meta_url) if meta_url else google_flights_link(origin, dest, out, ret),
                 )
             )
         return offers
@@ -207,7 +265,9 @@ def cheapest_for_resort(
         out, ret = arrival + timedelta(days=out_off), arrival + timedelta(days=ret_off)
         key = f"flights|{provider.name}|{cfg.group.origin}|{','.join(dests)}|{out}|{ret}|{adults}"
         if key in cache:
-            results += [FlightOffer(**o) for o in cache[key]["data"]]
+            # older cache entries may still hold group-sized links
+            cached = [FlightOffer(**o) for o in cache[key]["data"]]
+            results += [replace(o, link=single_passenger_link(o.link)) for o in cached]
             continue
         try:
             offers = provider.search(cfg.group.origin, dests, out, ret, adults)

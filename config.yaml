@@ -63,7 +63,7 @@ pricing:
     date_pairs:         # [outbound offset, return offset] relative to first ski day D
       - [-1, 6]
       - [0, 6]
-    price_is_total: true  # SerpApi docs don't say whether price covers all adults — verify once
+    price_is_total: true  # verified: SerpApi price covers all adults in the search
     max_stops: 0          # direct flights only
     currency: EUR
   lodging:

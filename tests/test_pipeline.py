@@ -9,7 +9,7 @@ import yaml
 from conftest import TODAY
 
 from powder.config import ROOT, Config, load_config
-from powder.flights import SerpApiFlights, cheapest_for_resort
+from powder.flights import SerpApiFlights, cheapest_for_resort, single_passenger_link
 from powder.lodging import SerpApiLodging, airbnb_link, booking_link
 from powder.notify import format_messages
 from powder.rank import build_trip, by_flight, by_total
@@ -108,6 +108,38 @@ def test_serpapi_flights_parse_and_cache(chamonix, cfg):
     assert [o.stops for o in offers] == [0, 0] and offers[0].price_pp_eur == 300
     cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
     assert len(seen) == 2, "second call must come from the price cache"
+
+
+GROUP_LINK = (
+    "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTExKABqBwgBEgNUTFZy"
+    "BwgBEgNJTk5yBwgBEgNNVUNyBwgBEgNaUkgaMhIKMjAyNi0xMi0xOCgAagcIARIDSU5OagcIARIDTVVDagcIARIDWlJIcgcIARIDVExW"
+    "QAFAAUABQAFIAXABmAEB&tfu=EgIIAg"
+)
+
+
+def test_single_passenger_link():
+    one = single_passenger_link(GROUP_LINK)
+    # four adult entries (QAFAAUABQAF…) collapse to one; dates, airports and other params are kept
+    assert "QAFAAUABQAF" not in one and "VExWQAFIAXABmAEB" in one
+    assert one.startswith("https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=") and one.endswith("&tfu=EgIIAg")
+    assert single_passenger_link(one) == one
+    for url in ("https://www.google.com/travel/flights?q=Flights%20from%20TLV", "https://x.com/?tfs=%%%"):
+        assert single_passenger_link(url) == url
+
+
+def test_serpapi_flight_link_is_single_passenger(chamonix, cfg):
+    payload = {**SERP_FLIGHTS, "search_metadata": {"google_flights_url": GROUP_LINK}}
+    p = SerpApiFlights("k", cfg, client=_client(payload, []))
+    cache: dict = {}
+    offers = cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
+    assert offers[0].price_pp_eur == 300, "search still runs for the group"
+    assert offers[0].link == single_passenger_link(GROUP_LINK)
+    # cache entries written before this change still carry group links: rewritten on read
+    for entry in cache.values():
+        for o in entry["data"]:
+            o["link"] = GROUP_LINK
+    again = cheapest_for_resort(p, chamonix, TODAY + timedelta(days=5), cfg, cache, NOW)
+    assert all(o.link == single_passenger_link(GROUP_LINK) for o in again)
 
 
 def test_serpapi_lodging_filters(chamonix, cfg):
