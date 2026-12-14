@@ -171,7 +171,6 @@ def cmd_run(args: argparse.Namespace) -> int:
                 (t.resort.name, t.ds, forecasts[t.resort.id], reports.get(t.resort.id))
                 for t in by_flight(trips)
             ],
-            cfg.score.days_before,
             cfg.score.stay_days,
             gust_kmh=cfg.score.gust_kmh,
         )

@@ -1,8 +1,8 @@
 """Snowfall chart (PNG) for the Telegram alert: one panel per resort.
 
 Each panel: one bar per day = forecast new snow at mid-mountain (deterministic-model mean where the models
-cover the day, ensemble median beyond), with its value on top. Days inside the trip window [D-3, D+5] are dark
-and bold, the rest light. Under the day labels: max summit wind gust per day (km/h, deterministic-model mean),
+cover the day, ensemble median beyond), with its value on top. Ski days [D, D+5] are shaded,
+with dark bold bars; the rest are light. Under the day labels: max summit wind gust per day (km/h, deterministic-model mean),
 red and bold above the lift-hold threshold. Under the title: snow depth now at top/bottom,
 as reported by the resort (snow-forecast.com).
 """
@@ -28,9 +28,8 @@ TEXT = "#0b0b0b"
 TEXT_2 = "#52514e"
 MUTED = "#8a8985"
 GRID = "#e4e3df"
-BAR = "#2a78d6"  # new snow on a trip-window day
-BAR_OUT = "#a9c8ef"  # new snow outside the window (same hue, lighter)
-WINDOW_PRE = "#eef4fc"
+BAR = "#2a78d6"  # new snow on a ski day
+BAR_OUT = "#a9c8ef"  # new snow outside the ski days (same hue, lighter)
 WINDOW_STAY = "#dce9f9"
 WINDY = "#c8442f"  # gusts above the lift-hold threshold
 
@@ -76,7 +75,6 @@ def _ymax(items: list[Item]) -> float:
 
 def render_all(
     items: list[Item],
-    days_before: int,
     stay_days: int,
     per_image: int = PANELS_PER_IMAGE,
     gust_kmh: float = 70.0,
@@ -85,12 +83,12 @@ def render_all(
     All images share one y-scale so resorts compare across images too."""
     ymax = _ymax(items)
     return [
-        render(items[i : i + per_image], days_before, stay_days, ymax=ymax, gust_kmh=gust_kmh) for i in range(0, len(items), per_image)
+        render(items[i : i + per_image], stay_days, ymax=ymax, gust_kmh=gust_kmh) for i in range(0, len(items), per_image)
     ]
 
 
 def render(
-    items: list[Item], days_before: int, stay_days: int, ymax: float | None = None, gust_kmh: float = 70.0
+    items: list[Item], stay_days: int, ymax: float | None = None, gust_kmh: float = 70.0
 ) -> bytes:
     n = len(items)
     fig, axes = plt.subplots(n, 1, figsize=(9, 3.3 * n + 0.3), sharex=True, squeeze=False)
@@ -101,14 +99,11 @@ def render(
 
     for ax, (name, ds, rf, report), snow in zip(axes[:, 0], items, snows):
         ax.set_facecolor(SURFACE)
-        start = ds.arrival - timedelta(days=days_before)
         end = ds.arrival + timedelta(days=stay_days - 1)
-        ax.axvspan(start - h, ds.arrival - h, color=WINDOW_PRE, lw=0, zorder=0)
         ax.axvspan(ds.arrival - h, end + h, color=WINDOW_STAY, lw=0, zorder=0)
-        for x, label in ((start, "before"), (ds.arrival, "ski days")):
-            ax.text(x - h + timedelta(hours=3), ymax * 0.97, label, fontsize=7, color=MUTED, va="top")
+        ax.text(ds.arrival - h + timedelta(hours=3), ymax * 0.97, "ski days", fontsize=7, color=MUTED, va="top")
 
-        inside = [start <= d <= end for d in rf.dates]
+        inside = [ds.arrival <= d <= end for d in rf.dates]
         ax.bar(rf.dates, snow, width=0.72, color=[BAR if i else BAR_OUT for i in inside], zorder=2)
         for d, v, i in zip(rf.dates, snow, inside):
             if v >= 0.5:
