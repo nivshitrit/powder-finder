@@ -73,7 +73,7 @@ def _warnings(ds: DateScore) -> str:
 
 
 def _title(t: Trip) -> str:
-    return f"<b>{_e(t.resort.name)}</b>"
+    return f"<b>{_e(t.resort.display_name)}</b>"
 
 
 def _trend(t: Trip) -> str:
@@ -91,15 +91,14 @@ def _reason_line(t: Trip) -> list[str]:
 
 
 def _dm(iso: str) -> str:
-    """'2026-12-12' -> '12.12'"""
-    return f"{iso[8:10]}.{iso[5:7]}"
+    """'2026-12-12' -> '12/12'"""
+    return f"{iso[8:10]}/{iso[5:7]}"
 
 
 def _flight_line(t: Trip, cfg: Config) -> str:
     f = t.flight
     assert f is not None
-    dur = f" · {f.duration_min // 60}h{f.duration_min % 60:02d}" if f.duration_min else ""
-    return f"✈️ {cfg.group.origin}→{f.destination} {_dm(f.out_date)}-{_dm(f.ret_date)}{dur}"
+    return f"✈️ {cfg.group.origin}→{f.destination} {_dm(f.out_date)}-{_dm(f.ret_date)}"
 
 
 def _links(t: Trip, *keys: str) -> list[str]:
@@ -156,7 +155,7 @@ def budget_line(trips: list[Trip], cfg: Config) -> str:
         return ""
     what = "flight" if cfg.budget.price == "flight" else "flight + stay"
     tag = _mention(cfg)
-    names = " · ".join(f"{_e(t.resort.name)} €{budget_price(t, cfg):.0f}" for t in hits)
+    names = " · ".join(f"{_e(t.resort.display_name)} €{budget_price(t, cfg):.0f}" for t in hits)
     return (
         f"💰 {tag + ' ' if tag else ''}<b>{len(hits)} trip(s) under your €{cfg.budget.max_eur_pp:.0f} budget</b> "
         f"<i>({what}, per person)</i>: {names}"
@@ -208,7 +207,7 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
         one.append(
             "<b>No direct flight found</b>: "
             + " · ".join(
-                f"{_e(t.resort.name)} ({_a(t.links['flights'], 'search')})" if SHOW_LINKS else _e(t.resort.name)
+                f"{_e(t.resort.display_name)} ({_a(t.links['flights'], 'search')})" if SHOW_LINKS else _e(t.resort.display_name)
                 for t in no_direct
             )
         )
@@ -227,9 +226,9 @@ def format_messages(trips: list[Trip], cfg: Config, dry_run: bool = False) -> li
             two.append(
                 "<b>No stay priced</b>: "
                 + " · ".join(
-                    f"{_e(t.resort.name)} ({_a(t.links['airbnb'], 'Airbnb')}, {_a(t.links['booking'], 'Booking')})"
+                    f"{_e(t.resort.display_name)} ({_a(t.links['airbnb'], 'Airbnb')}, {_a(t.links['booking'], 'Booking')})"
                     if SHOW_LINKS
-                    else _e(t.resort.name)
+                    else _e(t.resort.display_name)
                     for t in no_stay
                 )
             )

@@ -90,7 +90,7 @@ def _as_list(data: Any) -> list[dict]:
 
 
 def _coords(resorts: Sequence[Resort], elev: str) -> dict[str, str]:
-    elevations = [r.mid if elev == "mid" else r.summit_m for r in resorts]
+    elevations = [{"mid": r.mid, "summit": r.summit_m, "base": r.base_m}[elev] for r in resorts]
     return {
         "latitude": ",".join(f"{r.lat:.4f}" for r in resorts),
         "longitude": ",".join(f"{r.lon:.4f}" for r in resorts),
@@ -229,6 +229,45 @@ def fetch_ensemble(resorts: Sequence[Resort], cfg: ForecastCfg, forecasts: dict[
             )
             counts[_ensemble_model_of(key)] += 1
         rf.ens_counts = dict(counts)
+
+
+PAST_DAYS = 7
+
+
+def fetch_past_snow(
+    resorts: Sequence[Resort], cfg: ForecastCfg, days: int = PAST_DAYS
+) -> dict[str, dict[str, dict[date, float]]]:
+    """Snow that already fell over the last `days` days (model analysis, mean of the deterministic
+    models), at the summit ("top") and the base ("bottom"): {resort_id: {"top": {day: cm}, ...}}.
+    Used to catch up resort snow reports that lag behind a storm."""
+    models = cfg.deterministic_models
+    single = len(models) == 1
+    out: dict[str, dict[str, dict[date, float]]] = {r.id: {} for r in resorts}
+    for level, elev in (("top", "summit"), ("bottom", "base")):
+        data = _as_list(
+            _get(
+                FORECAST_URL,
+                {
+                    **_coords(resorts, elev),
+                    "models": ",".join(models),
+                    "daily": "snowfall_sum",
+                    "past_days": days,
+                    "forecast_days": 1,
+                    "timezone": "auto",
+                },
+                cfg.cache_ttl_minutes,
+            )
+        )
+        for resort, block in zip(resorts, data):
+            daily = block["daily"]
+            per_model = [_var(daily, "snowfall_sum", m, single) for m in models]
+            by_day: dict[date, float] = {}
+            for i, d in enumerate(daily["time"]):
+                vals = [s[i] for s in per_model if s[i] is not None]
+                if vals:
+                    by_day[date.fromisoformat(d)] = sum(vals) / len(vals)
+            out[resort.id][level] = by_day
+    return out
 
 
 def fetch_all(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str, ResortForecast]:

@@ -25,6 +25,18 @@ class Airport(BaseModel):
     )
 
 
+COUNTRY_NAMES = {
+    "AD": "Andorra",
+    "AT": "Austria",
+    "BG": "Bulgaria",
+    "CH": "Switzerland",
+    "ES": "Spain",
+    "FR": "France",
+    "GE": "Georgia",
+    "IT": "Italy",
+}
+
+
 class Resort(BaseModel):
     id: str
     name: str
@@ -45,6 +57,15 @@ class Resort(BaseModel):
         if self.mid_m is None:
             self.mid_m = round((self.base_m + self.summit_m) / 2)
         return self
+
+    @property
+    def country_name(self) -> str:
+        return COUNTRY_NAMES.get(self.country.upper(), self.country)
+
+    @property
+    def display_name(self) -> str:
+        """Resort name with its country, e.g. "St. Anton am Arlberg, Austria"."""
+        return f"{self.name}, {self.country_name}"
 
     @property
     def mid(self) -> int:

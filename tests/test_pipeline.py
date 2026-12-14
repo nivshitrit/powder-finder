@@ -282,11 +282,11 @@ def test_budget_pings_when_a_trip_is_under(cfg, monkeypatch):
     one, _two = format_messages([a, b], cfg)
     ping = one.split("\n\n")[0]
     assert "POWDER ALERT" not in one
-    assert ping.startswith("💰 @niv") and "Gudauri €675" in ping and "Verbier" not in ping
+    assert ping.startswith("💰 @niv") and "Gudauri, Georgia €675" in ping and "Verbier" not in ping
 
     cfg.budget.price = "flight"  # both flights are under 700
     one, _ = format_messages([a, b], cfg)
-    assert "2 trip(s)" in one and one.index("Verbier €300") < one.index("Gudauri €500")
+    assert "2 trip(s)" in one and one.index("Verbier, Switzerland €300") < one.index("Gudauri, Georgia €500")
 
     monkeypatch.setenv("TELEGRAM_MENTION", "12345")
     one, _ = format_messages([a, b], cfg)

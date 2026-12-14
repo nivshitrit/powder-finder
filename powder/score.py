@@ -110,7 +110,16 @@ def projected_base(
     settled forecast snowfall from today to arrival. Fallback (no report, e.g. backtests): the most
     generous model's snow depth, which sits on the model grid and is often below mid-mountain.
     """
-    reported = [v for v in (report.top_cm, report.bottom_cm) if v is not None] if report else []
+    # resort numbers, caught up with snow that fell after the report's last snowfall (settled)
+    reported = (
+        [
+            v + FRESH_SETTLE * (since or 0.0)
+            for v, since in ((report.top_cm, report.since_top_cm), (report.bottom_cm, report.since_bottom_cm))
+            if v is not None
+        ]
+        if report
+        else []
+    )
     if reported:
         fresh = 0.0
         for k in range((arrival - today).days + 1):

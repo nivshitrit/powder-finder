@@ -56,13 +56,28 @@ def daily_gust(rf: ResortForecast) -> list[float | None]:
     return out
 
 
-def depth_line(report: SnowReport | None) -> str:
+def depth_line(report: SnowReport | None, ds: DateScore | None = None) -> str:
+    """Resort-reported depth (with when it last snowed, so a stale report is visible) and the
+    projected mid-mountain depth on arrival, which adds the forecast snow shown in the bars."""
+
     def cm(v: float | None) -> str:
         return "n/a" if v is None else f"{v:.0f} cm"
 
-    top = report.top_cm if report else None
-    bottom = report.bottom_cm if report else None
-    return f"Snow depth now   Top: {cm(top)}   Bottom: {cm(bottom)}"
+    def level(v: int | None, since: float | None) -> str:
+        # "(+N new)" = model snow that fell after the report's last snowfall, not in its numbers yet
+        extra = f" (+{since:.0f} new)" if v is not None and since is not None and since >= 1 else ""
+        return cm(v) + extra
+
+    top = level(report.top_cm, report.since_top_cm) if report else cm(None)
+    bottom = level(report.bottom_cm, report.since_bottom_cm) if report else cm(None)
+    line = f"Resort report   Top: {top}   Bottom: {bottom}"
+    last = report.last_snow_date if report else None
+    if last:
+        line += f"   (last snow {last:%d %b}" + (f", {report.fresh_cm} cm" if report.fresh_cm else "") + ")"
+    if ds is not None and ds.base_cm is not None:
+        src = "" if ds.base_src == "resort" else " (model)"
+        line += f"   →   ~{ds.base_cm:.0f} cm mid on {ds.arrival:%a %d}{src}"
+    return line
 
 
 Item = tuple[str, DateScore, ResortForecast, SnowReport | None]
@@ -144,7 +159,7 @@ def render(
             color=TEXT,
             pad=18,
         )
-        ax.text(0, 1.03, depth_line(report), transform=ax.transAxes, fontsize=8.5, color=TEXT_2)
+        ax.text(0, 1.03, depth_line(report, ds), transform=ax.transAxes, fontsize=8.5, color=TEXT_2)
         ax.set_ylim(0, ymax)
         ax.set_ylabel("new snow, cm", fontsize=8, color=TEXT_2)
         ax.grid(axis="y", color=GRID, lw=0.6, zorder=1)
@@ -163,12 +178,13 @@ def render(
         0.01,
         0.005,
         "Bars: forecast new snow per day at mid-mountain (model mean; ensemble median beyond ~10 days).\n"
-        f"Gust: max summit wind, red = above {gust_kmh:.0f} km/h (likely lift holds). "
-        "Snow depth: resort report (snow-forecast.com).",
+        f"Gust: max summit wind, red = above {gust_kmh:.0f} km/h (likely lift holds).\n"
+        "Depth: resort report (snow-forecast.com); (+N new) = model snow since the report's last snowfall; "
+        "→ = projected mid-mountain depth on arrival incl. new + forecast snow (settled).",
         fontsize=6.5,
         color=TEXT_2,
     )
-    fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=1.6)
+    fig.tight_layout(rect=(0, 0.05, 1, 1), h_pad=1.6)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=150, facecolor=SURFACE)
     plt.close(fig)

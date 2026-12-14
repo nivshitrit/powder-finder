@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from powder import chart, snowreport
 from powder.config import ROOT, Config, Resort, load_config, load_resorts
 from powder.flights import cheapest_for_resort, make_provider
-from powder.forecast import fetch_all, save_fixture
+from powder.forecast import fetch_all, fetch_past_snow, save_fixture
 from powder.lodging import make_lodging, stays_for_resort
 from powder.notify import Telegram, format_messages
 from powder.rank import Trip, build_trip, by_flight
@@ -31,6 +31,13 @@ def compute_bests(
 ) -> tuple[list[DateScore], dict[str, list[DateScore]], dict, dict]:
     forecasts = fetch_all(resorts, cfg.forecast)
     reports = snowreport.fetch_all(resorts)
+    try:
+        past = fetch_past_snow(resorts, cfg.forecast)
+    except Exception as exc:  # noqa: BLE001 — a catch-up extra, never fail the run over it
+        log.warning("past snowfall unavailable, using resort reports as-is: %s", exc)
+        past = {}
+    for r in resorts:
+        snowreport.catch_up(reports.get(r.id), past.get(r.id), today)
     all_scores = {r.id: score_resort(forecasts[r.id], r, today, cfg, reports.get(r.id)) for r in resorts}
     bests = [best(all_scores[r.id]) for r in resorts]
     return bests, all_scores, forecasts, reports
@@ -168,7 +175,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         # charts: every triggered (GO) resort, cheapest flight first, up to 4 panels per image
         pngs = chart.render_all(
             [
-                (t.resort.name, t.ds, forecasts[t.resort.id], reports.get(t.resort.id))
+                (t.resort.display_name, t.ds, forecasts[t.resort.id], reports.get(t.resort.id))
                 for t in by_flight(trips)
             ],
             cfg.score.stay_days,

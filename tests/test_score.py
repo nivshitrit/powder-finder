@@ -1,11 +1,12 @@
 """Scoring tests on a recorded Open-Meteo forecast (Chamonix, 2026-11-30) plus injected storms."""
 
 import statistics
-from datetime import timedelta
+from datetime import date, timedelta
 
 from conftest import TODAY, with_storm
 
 from powder.score import FRESH_SETTLE, best, candidate_dates, score_date, score_resort
+from powder import snowreport
 from powder.snowreport import SnowReport
 
 LEAD5 = TODAY + timedelta(days=5)  # D; window = days 2..10, core = days 2..6 (ICON covers 0..6)
@@ -192,3 +193,23 @@ def test_bluebird_days_after_the_storm(quiet, chamonix, cfg):
     _set(rf, "sun_frac", {i: 0.9 for i in range(len(rf.dates))})
     capped = score_date(rf, chamonix, LEAD5, TODAY, cfg)
     assert capped.bluebird_factor == cfg.score.bluebird_max_factor
+
+
+def test_snow_since_report_is_added_to_base(quiet, chamonix, cfg):
+    rep = SnowReport(top_cm=120, bottom_cm=40, last_snow="2026-11-26")
+    plain = score_date(quiet, chamonix, LEAD5, TODAY, cfg, rep)
+    past = {
+        "top": {date(2026, 11, d): v for d, v in ((26, 99.0), (27, 30.0), (28, 20.0), (30, 50.0))},
+        "bottom": {date(2026, 11, 28): 10.0},
+    }
+    snowreport.catch_up(rep, past, TODAY)
+    # the last-snowfall day (26th) is in the report, today (30th) is in the forecast: only 27th-29th count
+    assert (rep.since_top_cm, rep.since_bottom_cm) == (50.0, 10.0)
+    caught = score_date(quiet, chamonix, LEAD5, TODAY, cfg, rep)
+    assert caught.base_cm == round(plain.base_cm + FRESH_SETTLE * (50 + 10) / 2)
+
+
+def test_catch_up_needs_last_snowfall_date():
+    rep = SnowReport(top_cm=120, bottom_cm=40)
+    snowreport.catch_up(rep, {"top": {date(2026, 11, 29): 30.0}}, TODAY)
+    assert rep.since_top_cm is None and rep.since_bottom_cm is None

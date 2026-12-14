@@ -12,6 +12,7 @@ import logging
 import re
 import time
 from dataclasses import asdict, dataclass
+from datetime import date, datetime
 
 import httpx
 
@@ -25,13 +26,39 @@ USER_AGENT = "powder-chaser/0.1 (personal ski-trip alerts)"
 log = logging.getLogger(__name__)
 
 _TAGS = re.compile(r"<[^>]+>")
-_DEPTH = re.compile(r"(Top|Bottom) snow depth:\s*([0-9]+|—|-)?")
+_DEPTH = re.compile(r"(Top|Bottom|Fresh) snow(?:fall)? depth:\s*([0-9]+|—|-)?")
+_LAST = re.compile(r"Last snowfall:\s*(\d{1,2} [A-Z][a-z]{2} \d{4})")
 
 
 @dataclass
 class SnowReport:
     top_cm: int | None = None
     bottom_cm: int | None = None
+    fresh_cm: int | None = None  # resort-reported fresh snow from the last snowfall
+    last_snow: str | None = None  # ISO date of the last snowfall the resort reported
+    # Model snowfall after the report's last snowfall and before today, i.e. snow that has fallen
+    # but isn't in the resort's numbers yet. None = unknown (no last-snowfall date / no data).
+    since_top_cm: float | None = None
+    since_bottom_cm: float | None = None
+
+    @property
+    def last_snow_date(self) -> date | None:
+        return date.fromisoformat(self.last_snow) if self.last_snow else None
+
+
+def catch_up(report: SnowReport | None, past: dict[str, dict[date, float]] | None, today: date) -> None:
+    """Fill since_top_cm / since_bottom_cm from past model snowfall (see forecast.fetch_past_snow).
+
+    Counts days strictly after the report's last snowfall (the resort has measured that one) and
+    strictly before today (today's snow is already in the forecast the score adds on top)."""
+    last = report.last_snow_date if report else None
+    if report is None or last is None or not past:
+        return
+    for level in ("top", "bottom"):
+        days = past.get(level)
+        if days:
+            total = sum(cm for d, cm in days.items() if last < d < today)
+            setattr(report, f"since_{level}_cm", round(total, 1))
 
 
 def parse(html: str) -> SnowReport:
@@ -39,7 +66,13 @@ def parse(html: str) -> SnowReport:
     found: dict[str, int | None] = {}
     for level, value in _DEPTH.findall(text):
         found.setdefault(level, int(value) if value.isdigit() else None)
-    rep = SnowReport(found.get("Top"), found.get("Bottom"))
+    last_iso = None
+    if m := _LAST.search(text):
+        try:
+            last_iso = datetime.strptime(m.group(1), "%d %b %Y").date().isoformat()
+        except ValueError:
+            pass
+    rep = SnowReport(found.get("Top"), found.get("Bottom"), found.get("Fresh"), last_iso)
     # resorts that haven't opened / reported yet show 0 / 0 — that's "no report", not bare ground
     if rep.top_cm == 0 and not rep.bottom_cm:
         rep = SnowReport()

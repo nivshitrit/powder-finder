@@ -41,9 +41,34 @@ def test_fetch_never_raises(chamonix, tmp_path, monkeypatch):
     assert snowreport.fetch(chamonix.model_copy(update={"snowforecast": None})) is None
 
 
+# trimmed from the real St Anton page mid-storm (2026-12-12)
+PAGE_STORM = """
+<tr><th>Top snow depth:</th><td><span class="snowht">145</span>&thinsp;<span class="snowu">cm</span></td></tr>
+<tr><th>Bottom snow depth:</th><td><span class="snowht">20</span>&thinsp;<span class="snowu">cm</span></td></tr>
+<tr><th>Fresh snowfall depth:</th><td><span class="snowht">79</span>&thinsp;<span class="snowu">cm</span></td></tr>
+<tr><th>Last snowfall:</th><td>11 Dec 2026</td></tr>
+"""
+
+
+def test_parse_fresh_and_last_snowfall():
+    rep = snowreport.parse(PAGE_STORM)
+    assert rep == SnowReport(145, 20, 79, "2026-12-11")
+    assert rep.last_snow_date.day == 11
+
+
+def test_old_cache_without_new_fields_still_loads():
+    assert SnowReport(**{"top_cm": 100, "bottom_cm": 20}).last_snow_date is None
+
+
 def test_depth_line():
-    assert chart.depth_line(SnowReport(100, 20)) == "Snow depth now   Top: 100 cm   Bottom: 20 cm"
-    assert chart.depth_line(None) == "Snow depth now   Top: n/a   Bottom: n/a"
+    assert chart.depth_line(SnowReport(100, 20)) == "Resort report   Top: 100 cm   Bottom: 20 cm"
+    assert chart.depth_line(None) == "Resort report   Top: n/a   Bottom: n/a"
+    ds = DateScore("st-anton", TODAY + timedelta(days=2), 2, base_cm=118, base_src="resort")
+    line = chart.depth_line(SnowReport(145, 20, 79, "2026-12-11"), ds)
+    assert "(last snow 11 Dec, 79 cm)" in line
+    assert line.endswith(f"~118 cm mid on {ds.arrival:%a %d}")
+    ds.base_src = "model"
+    assert chart.depth_line(None, ds).endswith("(model)")
 
 
 def test_render_png(quiet):
@@ -67,3 +92,10 @@ def test_daily_gust(quiet):
     gusts = chart.daily_gust(quiet)
     assert len(gusts) == len(quiet.dates)
     assert gusts[0] is not None and gusts[0] > 0
+
+
+def test_depth_line_shows_snow_since_report():
+    rep = SnowReport(100, 20, 10, "2026-12-09", since_top_cm=42.4, since_bottom_cm=0.3)
+    line = chart.depth_line(rep)
+    assert "Top: 100 cm (+42 new)" in line
+    assert "Bottom: 20 cm   " in line  # < 1 cm isn't worth showing
