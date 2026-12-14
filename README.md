@@ -13,6 +13,11 @@ set `budget.max_eur_pp` in `config.yaml` (per person, flight + stay by default; 
 the report opens with a 💰 line that tags you and lists those trips. Otherwise the report goes out as usual, with no tag.
 `run --budget 600` overrides it for one run.
 
+**Bluebird alert**: when a storm that passes GO has ≥ 3 bluebird days (`alerts.bluebird_days`, `0` = off), it gets
+its own ☀️☀️☀️ message, sent before the charts. The message tags the same person as the budget ping and is pinned in
+the chat, so it's still at the top if you haven't checked for days. It goes out once per storm. A storm that already
+alerted and only later turns sunny alerts again at that point.
+
 A resort alerts only when at least 2 of 3 deterministic models agree on ≥ 50 cm and the ensemble median is ≥ 20 cm,
 3–8 days out. That's the only alert level: if it fires, book.
 
@@ -83,7 +88,7 @@ score over the last runs (📈 strengthening, ➡️ steady, 📉 fading). Lodgi
 `rank.flight_stay_message` is on or a total-price budget is set.
 
 **Dedupe**: each resort tracks one storm, and a best arrival date within ±3 days counts as the same storm. It
-alerts on a new storm, or when the score rises ≥ 25 %. If Telegram fails, the alert retries on the next run.
+alerts on a new storm, when the score rises ≥ 25 %, or when it first reaches 3 bluebird days. If Telegram fails, the alert retries on the next run.
 
 **Models** (all Open-Meteo, free, no key):
 - Deterministic: `ecmwf_ifs` (HRES 9 km, 15 days), `icon_seamless` (~7 days), `gfs_seamless` (16 days).

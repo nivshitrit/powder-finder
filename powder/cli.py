@@ -14,10 +14,10 @@ from powder.config import ROOT, Config, Resort, load_config, load_resorts
 from powder.flights import cheapest_for_resort, make_provider
 from powder.forecast import fetch_all, fetch_past_snow, save_fixture
 from powder.lodging import make_lodging, stays_for_resort
-from powder.notify import Telegram, format_messages
+from powder.notify import Telegram, bluebird_message, format_messages
 from powder.rank import Trip, build_trip, by_flight
 from powder.score import STAGE_RANK, DateScore, best, score_resort
-from powder.state import load_state, mark_alerted, prune, save_state, score_trend, update_storms
+from powder.state import load_state, mark_alerted, new_bluebird, prune, save_state, score_trend, update_storms
 
 log = logging.getLogger("powder")
 
@@ -172,6 +172,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         messages = format_messages(trips, cfg, dry_run=args.dry_run)
         if not cfg.rank.flight_stay_message:
             messages = messages[:1]
+        # storms with >= alerts.bluebird_days bluebird days: their own tagged message, sent first and pinned
+        bluebird = bluebird_message([t for t in by_flight(trips) if new_bluebird(st, t.ds, cfg)], cfg)
         # charts: every triggered (GO) resort, cheapest flight first, up to 4 panels per image
         pngs = chart.render_all(
             [
@@ -189,16 +191,21 @@ def cmd_run(args: argparse.Namespace) -> int:
             old.unlink()
         for i, png in enumerate(pngs, 1):
             (out / f"chart-{i}.png").write_bytes(png)
-        (out / "message.html").write_text("\n\n<hr>\n\n".join(messages))
+        (out / "message.html").write_text("\n\n<hr>\n\n".join(([bluebird] if bluebird else []) + messages))
+        if bluebird:
+            print(f"\n——— bluebird alert ———\n{bluebird}")
         for i, msg in enumerate(messages, 1):
             print(f"\n——— message {i} ———\n{msg}")
 
         tg = None if args.dry_run else Telegram.from_env()
         if tg:
+            if bluebird:
+                ids = tg.send_message(bluebird)
+                tg.pin(ids[0])
             tg.send_photos(pngs)
             for msg in messages:
                 tg.send_message(msg)
-            mark_alerted(st, alerts, now)
+            mark_alerted(st, alerts, now, cfg)
             print(f"\nsent Telegram alert ({len(messages)} messages) for {len(alerts)} resort(s)")
         else:
             why = "dry run" if args.dry_run else "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not set"

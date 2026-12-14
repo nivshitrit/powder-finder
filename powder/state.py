@@ -45,6 +45,16 @@ def prune(st: dict[str, Any], today: date, now: datetime, cfg: Config) -> None:
             del st["price_cache"][key]
 
 
+def new_bluebird(st: dict[str, Any], ds: DateScore, cfg: Config) -> bool:
+    """GO storm with >= alerts.bluebird_days bluebird days whose bluebird alert hasn't been sent yet.
+    Call after update_storms (which tracks the storm); mark_alerted records the send."""
+    n = cfg.alerts.bluebird_days
+    if not n or ds.stage is None or len(ds.bluebird_days) < n:
+        return False
+    rec = st["storms"].get(ds.resort_id)
+    return not (rec and rec.get("bluebird_alerted"))
+
+
 def update_storms(
     st: dict[str, Any], bests: list[DateScore], now: datetime, cfg: Config
 ) -> list[tuple[DateScore, str]]:
@@ -81,6 +91,8 @@ def update_storms(
             reason = "new"
         elif rec["alerted_score"] and ds.score >= rec["alerted_score"] * (1 + al.realert_score_jump):
             reason = f"score {rec['alerted_score']:.0f}→{ds.score:.0f}"
+        elif new_bluebird(st, ds, cfg):  # already alerted, but the bluebird days only showed up now
+            reason = f"{len(ds.bluebird_days)} bluebird days"
         else:
             reason = ""
 
@@ -92,9 +104,11 @@ def update_storms(
     return alerts
 
 
-def mark_alerted(st: dict[str, Any], alerts: list[tuple[DateScore, str]], now: datetime) -> None:
+def mark_alerted(st: dict[str, Any], alerts: list[tuple[DateScore, str]], now: datetime, cfg: Config) -> None:
     for ds, _ in alerts:
         rec = st["storms"][ds.resort_id]
+        if new_bluebird(st, ds, cfg):
+            rec["bluebird_alerted"] = True
         rec["alerted_stage"] = ds.stage
         rec["alerted_score"] = ds.score
         rec["alerted_at"] = now.isoformat(timespec="minutes")

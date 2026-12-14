@@ -53,6 +53,9 @@ alerts:
   realert_score_jump: 0.25
   same_storm_days: 3
   max_resorts_in_message: 8
+  # GO storm with >= 3 bluebird days: its own message that tags budget.mention / TELEGRAM_MENTION and gets pinned,
+  # once per storm, so it can't be missed (0 = off)
+  bluebird_days: 3
 
 pricing:
   max_resorts_per_run: 5   # resorts priced per alert (~3 SerpApi searches each, cached 12 h)

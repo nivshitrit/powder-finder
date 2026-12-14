@@ -137,6 +137,8 @@ class AlertCfg(BaseModel):
     realert_score_jump: float = 0.25  # re-alert if score grows by >= 25 %
     same_storm_days: int = 3  # best arrival date within +-N days = same storm
     max_resorts_in_message: int = 8
+    # a GO storm with >= this many bluebird days gets its own tagged + pinned Telegram message, once per storm (0 = off)
+    bluebird_days: int = 3
 
 
 class FlightsCfg(BaseModel):

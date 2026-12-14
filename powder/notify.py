@@ -162,6 +162,30 @@ def budget_line(trips: list[Trip], cfg: Config) -> str:
     )
 
 
+def bluebird_message(trips: list[Trip], cfg: Config) -> str:
+    """Standalone, tagged message for storms with >= alerts.bluebird_days bluebird days (trips already filtered to the
+    storms due a bluebird alert). Empty when there are none."""
+    if not trips:
+        return ""
+    tag = _mention(cfg)
+    n = len(trips)
+    lines = [
+        f"☀️☀️☀️ {tag + ' ' if tag else ''}<b>Bluebird alert: {n} storm{'s' if n > 1 else ''} with "
+        f"{cfg.alerts.bluebird_days}+ sunny powder days</b>"
+    ]
+    for t in trips:
+        ds = t.ds
+        price = f" · ✈️ €{t.flight_pp:.0f}/pp" if t.flight_pp is not None else ""
+        lines += [
+            "",
+            f"{_title(t)} · arrive {ds.arrival:%a %d %b}{price}",
+            f"   ❄️ {ds.snow_cm:.0f} cm · score {ds.score:.0f}",
+            "   " + _bluebird_line(ds),
+            *_links(t, "flights", "airbnb", "booking"),
+        ]
+    return "\n".join(lines)
+
+
 def visible_len(text: str) -> int:
     """Length as Telegram counts it: text after HTML parsing (tags and href URLs don't count)."""
     return len(html.unescape(re.sub(r"<[^>]+>", "", text)))
@@ -285,10 +309,19 @@ class Telegram:
                 files={f"photo{i}": (f"snow{start + i + 1}.png", png, "image/png") for i, png in enumerate(group)},
             )
 
-    def send_message(self, text: str) -> None:
-        """Long messages go out as several messages, split between entries (Telegram caps at 4096 chars)."""
+    def pin(self, message_id: int) -> None:
+        """Pin a message so it stays at the top of the chat. Best effort: in a group the bot needs pin rights."""
+        try:
+            self._call("pinChatMessage", data={"chat_id": self.chat_id, "message_id": message_id})
+        except Exception as exc:  # noqa: BLE001 — the message itself already went out
+            log.warning("could not pin message %s: %s", message_id, exc)
+
+    def send_message(self, text: str) -> list[int]:
+        """Long messages go out as several messages, split between entries (Telegram caps at 4096 chars).
+        Returns the sent message ids."""
+        ids = []
         for chunk in split_message(text):
-            self._call(
+            data = self._call(
                 "sendMessage",
                 data={
                     "chat_id": self.chat_id,
@@ -297,3 +330,5 @@ class Telegram:
                     "disable_web_page_preview": "true",
                 },
             )
+            ids.append(data["result"]["message_id"])
+        return ids

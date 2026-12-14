@@ -36,13 +36,13 @@ def test_dedupe_lifecycle(tmp_path, cfg):
 
     a = run(ds(lead=6, score=45))
     assert [r for _, r in a] == ["new"]
-    mark_alerted(st, a, NOW)
+    mark_alerted(st, a, NOW, cfg)
 
     assert run(ds(lead=8, score=48)) == []  # 2 days shift = same storm, small change
     assert run(ds(stage="GO", lead=8, score=55)) == []  # +22 %: below the 25 % re-alert jump
     a = run(ds(stage="GO", lead=8, score=57))
     assert a and a[0][1].startswith("score")
-    mark_alerted(st, a, NOW)
+    mark_alerted(st, a, NOW, cfg)
 
     a = run(ds(stage="GO", lead=3, score=57))  # 5 days earlier -> a different storm
     assert [r for _, r in a] == ["new"]
@@ -362,3 +362,82 @@ def test_lodging_not_searched_when_stay_sheet_is_off(cfg, monkeypatch):
     cfg.rank.flight_stay_message = True
     cli._price_and_build([ds()], {}, resorts, cfg, st, NOW, pricing=True)
     assert calls == [1]
+
+
+# ---------------------------------------------------------------- bluebird alert
+
+
+def _sunny(n: int, lead: int = 5) -> list[date]:
+    return [TODAY + timedelta(days=lead + k) for k in range(n)]
+
+
+def test_bluebird_alert_fires_once_per_storm(cfg):
+    from powder.state import new_bluebird
+
+    st = load_state(ROOT / "nonexistent.json")
+    run = lambda d: update_storms(st, [d], NOW, cfg)  # noqa: E731
+
+    a = run(ds(score=50, bluebird_days=_sunny(1)))  # plain GO alert, 1 sunny day
+    mark_alerted(st, a, NOW, cfg)
+    assert not new_bluebird(st, ds(bluebird_days=_sunny(2)), cfg)
+    assert run(ds(score=51, bluebird_days=_sunny(2))) == []
+
+    d3 = ds(score=52, bluebird_days=_sunny(3))  # forecast turns sunny: alerts again despite a tiny score change
+    a = run(d3)
+    assert [r for _, r in a] == ["3 bluebird days"] and new_bluebird(st, d3, cfg)
+    mark_alerted(st, a, NOW, cfg)
+    assert not new_bluebird(st, ds(score=52, bluebird_days=_sunny(4)), cfg)
+    assert run(ds(score=52, bluebird_days=_sunny(4))) == []  # never twice for the same storm
+
+    later = ds(lead=1 + 5 + cfg.alerts.same_storm_days, score=52, bluebird_days=_sunny(3, lead=9))
+    assert [r for _, r in run(later)] == ["new"] and new_bluebird(st, later, cfg)  # a different storm
+
+
+def test_bluebird_alert_needs_go_and_can_be_off(cfg):
+    from powder.state import new_bluebird
+
+    st = load_state(ROOT / "nonexistent.json")
+    assert not new_bluebird(st, ds(stage=None, bluebird_days=_sunny(4)), cfg)
+    cfg.alerts.bluebird_days = 0
+    assert not new_bluebird(st, ds(bluebird_days=_sunny(4)), cfg)
+
+
+def test_bluebird_unsent_retries(cfg):
+    from powder.state import new_bluebird
+
+    st = load_state(ROOT / "nonexistent.json")
+    d = ds(bluebird_days=_sunny(3))
+    update_storms(st, [d], NOW, cfg)  # Telegram failed -> mark_alerted not called
+    assert new_bluebird(st, d, cfg)
+
+
+def test_bluebird_message(cfg, monkeypatch):
+    from powder.notify import bluebird_message
+
+    monkeypatch.delenv("TELEGRAM_MENTION", raising=False)
+    assert bluebird_message([], cfg) == ""
+    t = _trip(cfg, "verbier", 80, flight_pp=300)
+    t.ds.bluebird_days = [date(2026, 12, 6), date(2026, 12, 7), date(2026, 12, 8)]
+    cfg.budget.mention = "niv"
+    m = bluebird_message([t], cfg)
+    assert m.startswith("☀️☀️☀️ @niv <b>Bluebird alert: 1 storm with 3+ sunny powder days</b>")
+    assert "Verbier, Switzerland" in m and "€300/pp" in m and "Sun 06 · Mon 07 · Tue 08" in m
+
+
+def test_telegram_send_returns_ids_and_pins():
+    from powder.notify import Telegram
+
+    calls = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        method = req.url.path.rsplit("/", 1)[1]
+        calls.append(method)
+        if method == "pinChatMessage":
+            return httpx.Response(200, json={"ok": False, "description": "not enough rights"})
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 41 + len(calls)}})
+
+    tg = Telegram("t", "c", httpx.Client(transport=httpx.MockTransport(handler)))
+    ids = tg.send_message("hi")
+    assert ids == [42]
+    tg.pin(ids[0])  # a failed pin only logs
+    assert calls == ["sendMessage", "pinChatMessage"]
