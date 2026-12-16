@@ -1,73 +1,62 @@
 {
- "last_run": "2026-12-16T02:08+02:00",
+ "last_run": "2026-12-16T17:12+02:00",
  "price_cache": {
-  "flights|serpapi|TLV|BCN,TLS|2026-12-20|2026-12-27|4": {
-   "at": "2026-12-16T02:08:08.808536+02:00",
+  "flights|serpapi|TLV|BCN,TLS|2026-12-21|2026-12-28|4": {
+   "at": "2026-12-16T17:12:55.662962+02:00",
    "data": [
     {
      "airlines": "Bluebird Airways",
      "destination": "BCN",
      "duration_min": 280,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yNygAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-20",
-     "price_pp_eur": 277.0,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOCgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-21",
+     "price_pp_eur": 296.0,
      "provider": "serpapi",
-     "ret_date": "2026-12-27",
+     "ret_date": "2026-12-28",
      "stops": 0
     },
     {
      "airlines": "El Al",
      "destination": "BCN",
      "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yNygAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-20",
-     "price_pp_eur": 492.0,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOCgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-21",
+     "price_pp_eur": 480.0,
      "provider": "serpapi",
-     "ret_date": "2026-12-27",
-     "stops": 0
-    },
-    {
-     "airlines": "El Al",
-     "destination": "BCN",
-     "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yNygAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-20",
-     "price_pp_eur": 524.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-27",
+     "ret_date": "2026-12-28",
      "stops": 0
     }
    ]
   },
-  "flights|serpapi|TLV|BCN,TLS|2026-12-21|2026-12-27|4": {
-   "at": "2026-12-16T02:08:08.808536+02:00",
+  "flights|serpapi|TLV|BCN,TLS|2026-12-22|2026-12-28|4": {
+   "at": "2026-12-16T17:12:55.662962+02:00",
    "data": [
     {
      "airlines": "Bluebird Airways",
      "destination": "BCN",
      "duration_min": 280,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yNygAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-21",
-     "price_pp_eur": 296.0,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIyKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOCgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-22",
+     "price_pp_eur": 287.0,
      "provider": "serpapi",
-     "ret_date": "2026-12-27",
+     "ret_date": "2026-12-28",
      "stops": 0
     },
     {
      "airlines": "El Al",
      "destination": "BCN",
      "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yNygAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-21",
-     "price_pp_eur": 492.0,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIyKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOCgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-22",
+     "price_pp_eur": 508.0,
      "provider": "serpapi",
-     "ret_date": "2026-12-27",
+     "ret_date": "2026-12-28",
      "stops": 0
     }
    ]
   },
   "flights|serpapi|TLV|BCN,TLS|2026-12-22|2026-12-29|4": {
-   "at": "2026-12-16T02:08:08.808536+02:00",
+   "at": "2026-12-16T17:12:55.662962+02:00",
    "data": [
     {
      "airlines": "Bluebird Airways",
@@ -86,7 +75,7 @@
      "duration_min": 290,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIyKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-22",
-     "price_pp_eur": 368.0,
+     "price_pp_eur": 383.0,
      "provider": "serpapi",
      "ret_date": "2026-12-29",
      "stops": 0
@@ -94,7 +83,7 @@
    ]
   },
   "flights|serpapi|TLV|BCN,TLS|2026-12-23|2026-12-29|4": {
-   "at": "2026-12-16T02:08:08.808536+02:00",
+   "at": "2026-12-16T17:12:55.662962+02:00",
    "data": [
     {
      "airlines": "Bluebird Airways",
@@ -113,9 +102,41 @@
      "duration_min": 290,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIzKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2026-12-23",
-     "price_pp_eur": 539.0,
+     "price_pp_eur": 542.0,
      "provider": "serpapi",
      "ret_date": "2026-12-29",
+     "stops": 0
+    }
+   ]
+  },
+  "flights|serpapi|TLV|INN,TSF,VCE|2026-12-20|2026-12-27|4": {
+   "at": "2026-12-16T17:12:55.662962+02:00",
+   "data": [
+    {
+     "airlines": "El Al",
+     "destination": "VCE",
+     "duration_min": 230,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNUU0ZyBwgBEgNWQ0UaMhIKMjAyNi0xMi0yNygAagcIARIDSU5OagcIARIDVFNGagcIARIDVkNFcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-20",
+     "price_pp_eur": 410.0,
+     "provider": "serpapi",
+     "ret_date": "2026-12-27",
+     "stops": 0
+    }
+   ]
+  },
+  "flights|serpapi|TLV|INN,TSF,VCE|2026-12-21|2026-12-27|4": {
+   "at": "2026-12-16T17:12:55.662962+02:00",
+   "data": [
+    {
+     "airlines": "Wizz Air",
+     "destination": "VCE",
+     "duration_min": 240,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNUU0ZyBwgBEgNWQ0UaMhIKMjAyNi0xMi0yNygAagcIARIDSU5OagcIARIDVFNGagcIARIDVkNFcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2026-12-21",
+     "price_pp_eur": 334.0,
+     "provider": "serpapi",
+     "ret_date": "2026-12-27",
      "stops": 0
     }
    ]
@@ -146,6 +167,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 44.0,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 44.3,
+     "stage": null
     }
    ]
   },
@@ -172,6 +199,12 @@
      "arrival": "2026-12-21",
      "at": "2026-12-16T02:08+02:00",
      "score": 43.6,
+     "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 37.1,
      "stage": null
     }
    ]
@@ -200,14 +233,21 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 31.2,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 22.8,
+     "stage": null
     }
    ]
   },
   "baqueira": {
-   "alerted_at": "2026-12-14T22:36+02:00",
-   "alerted_score": 77.1,
+   "alerted_at": "2026-12-16T17:12+02:00",
+   "alerted_score": 87.6,
    "alerted_stage": "GO",
-   "arrival": "2026-12-21",
+   "arrival": "2026-12-23",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-14T22:36+02:00",
    "history": [
     {
@@ -220,6 +260,12 @@
      "arrival": "2026-12-21",
      "at": "2026-12-16T02:08+02:00",
      "score": 43.0,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-23",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 87.6,
      "stage": "GO"
     }
    ]
@@ -248,12 +294,18 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 33.3,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 24.5,
+     "stage": null
     }
    ]
   },
   "cortina": {
-   "alerted_at": "2026-12-14T22:36+02:00",
-   "alerted_score": 44.9,
+   "alerted_at": "2026-12-16T17:12+02:00",
+   "alerted_score": 67.2,
    "alerted_stage": "GO",
    "arrival": "2026-12-21",
    "bluebird_alerted": true,
@@ -270,6 +322,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 65.1,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 67.2,
+     "stage": "GO"
     }
    ]
   },
@@ -336,14 +394,20 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 29.9,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-23",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 20.4,
+     "stage": null
     }
    ]
   },
   "grandvalira": {
-   "alerted_at": "2026-12-16T02:08+02:00",
-   "alerted_score": 60.3,
+   "alerted_at": "2026-12-16T17:12+02:00",
+   "alerted_score": 77.2,
    "alerted_stage": "GO",
-   "arrival": "2026-12-23",
+   "arrival": "2026-12-22",
    "bluebird_alerted": true,
    "first_seen": "2026-12-16T02:08+02:00",
    "history": [
@@ -351,6 +415,12 @@
      "arrival": "2026-12-23",
      "at": "2026-12-16T02:08+02:00",
      "score": 60.3,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 77.2,
      "stage": "GO"
     }
    ]
@@ -436,6 +506,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 41.3,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 43.1,
+     "stage": null
     }
    ]
   },
@@ -463,6 +539,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 27.5,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 16.2,
+     "stage": null
     }
    ]
   },
@@ -489,6 +571,12 @@
      "arrival": "2026-12-21",
      "at": "2026-12-16T02:08+02:00",
      "score": 24.3,
+     "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 16.7,
      "stage": null
     }
    ]
@@ -724,6 +812,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 29.2,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 21.9,
+     "stage": null
     }
    ]
   },
@@ -751,6 +845,12 @@
      "at": "2026-12-16T02:08+02:00",
      "score": 23.0,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 14.6,
+     "stage": null
     }
    ]
   },
@@ -777,6 +877,12 @@
      "arrival": "2026-12-23",
      "at": "2026-12-16T02:08+02:00",
      "score": 30.6,
+     "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-16T17:12+02:00",
+     "score": 15.5,
      "stage": null
     }
    ]
