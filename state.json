@@ -1,120 +1,6 @@
 {
- "last_run": "2026-12-17T12:51+02:00",
- "price_cache": {
-  "flights|serpapi|TLV|BCN,TLS|2026-12-22|2026-12-29|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": [
-    {
-     "airlines": "Bluebird Airways",
-     "destination": "BCN",
-     "duration_min": 280,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIyKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-22",
-     "price_pp_eur": 288.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-29",
-     "stops": 0
-    },
-    {
-     "airlines": "El Al",
-     "destination": "BCN",
-     "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIyKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-22",
-     "price_pp_eur": 508.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-29",
-     "stops": 0
-    }
-   ]
-  },
-  "flights|serpapi|TLV|BCN,TLS|2026-12-23|2026-12-29|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": [
-    {
-     "airlines": "Bluebird Airways",
-     "destination": "BCN",
-     "duration_min": 280,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIzKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-23",
-     "price_pp_eur": 306.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-29",
-     "stops": 0
-    },
-    {
-     "airlines": "El Al",
-     "destination": "BCN",
-     "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI2LTEyLTIzKABqBwgBEgNUTFZyBwgBEgNCQ05yBwgBEgNUTFMaKRIKMjAyNi0xMi0yOSgAagcIARIDQkNOagcIARIDVExTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-23",
-     "price_pp_eur": 668.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-29",
-     "stops": 0
-    }
-   ]
-  },
-  "flights|serpapi|TLV|GNB,GVA,LYS|2026-12-21|2026-12-28|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|GNB,GVA,LYS|2026-12-22|2026-12-28|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|INN,TSF,VCE|2026-12-20|2026-12-27|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|INN,TSF,VCE|2026-12-21|2026-12-27|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|INN,VCE,VRN|2026-12-20|2026-12-27|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": [
-    {
-     "airlines": "El Al",
-     "destination": "VRN",
-     "duration_min": 260,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNWQ0VyBwgBEgNWUk4aMhIKMjAyNi0xMi0yNygAagcIARIDSU5OagcIARIDVkNFagcIARIDVlJOcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-20",
-     "price_pp_eur": 294.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-27",
-     "stops": 0
-    },
-    {
-     "airlines": "El Al",
-     "destination": "VCE",
-     "duration_min": 230,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTIwKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNWQ0VyBwgBEgNWUk4aMhIKMjAyNi0xMi0yNygAagcIARIDSU5OagcIARIDVkNFagcIARIDVlJOcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-20",
-     "price_pp_eur": 410.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-27",
-     "stops": 0
-    }
-   ]
-  },
-  "flights|serpapi|TLV|INN,VCE,VRN|2026-12-21|2026-12-27|4": {
-   "at": "2026-12-17T12:51:41.022685+02:00",
-   "data": [
-    {
-     "airlines": "Wizz Air",
-     "destination": "VCE",
-     "duration_min": 240,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI2LTEyLTIxKABqBwgBEgNUTFZyBwgBEgNJTk5yBwgBEgNWQ0VyBwgBEgNWUk4aMhIKMjAyNi0xMi0yNygAagcIARIDSU5OagcIARIDVkNFagcIARIDVlJOcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
-     "out_date": "2026-12-21",
-     "price_pp_eur": 333.0,
-     "provider": "serpapi",
-     "ret_date": "2026-12-27",
-     "stops": 0
-    }
-   ]
-  }
- },
+ "last_run": "2026-12-18T12:25+02:00",
+ "price_cache": {},
  "storms": {
   "alpe-dhuez": {
    "alerted_at": "2026-12-17T12:51+02:00",
@@ -152,6 +38,12 @@
      "arrival": "2026-12-22",
      "at": "2026-12-17T12:51+02:00",
      "score": 57.5,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 59.5,
      "stage": "GO"
     }
    ]
@@ -192,6 +84,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 32.1,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 20.6,
+     "stage": null
     }
    ]
   },
@@ -208,6 +106,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 55.3,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 41.9,
+     "stage": null
     }
    ]
   },
@@ -247,6 +151,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 39.6,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 32.7,
+     "stage": null
     }
    ]
   },
@@ -280,6 +190,12 @@
      "arrival": "2026-12-23",
      "at": "2026-12-17T12:51+02:00",
      "score": 99.6,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-23",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 74.4,
      "stage": "GO"
     }
    ]
@@ -320,6 +236,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 39.2,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 38.2,
+     "stage": null
     }
    ]
   },
@@ -354,6 +276,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 74.0,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 41.8,
+     "stage": null
     }
    ]
   },
@@ -432,6 +360,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 26.9,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 15.1,
+     "stage": null
     }
    ]
   },
@@ -459,6 +393,12 @@
      "arrival": "2026-12-23",
      "at": "2026-12-17T12:51+02:00",
      "score": 72.2,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-23",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 50.2,
      "stage": "GO"
     }
    ]
@@ -556,6 +496,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 48.1,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 46.2,
+     "stage": null
     }
    ]
   },
@@ -595,6 +541,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 28.2,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 35.0,
+     "stage": null
     }
    ]
   },
@@ -633,6 +585,12 @@
      "arrival": "2026-12-21",
      "at": "2026-12-17T12:51+02:00",
      "score": 28.9,
+     "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 31.7,
      "stage": null
     }
    ]
@@ -880,6 +838,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 35.4,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 37.1,
+     "stage": null
     }
    ]
   },
@@ -919,6 +883,12 @@
      "at": "2026-12-17T12:51+02:00",
      "score": 17.0,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-21",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 25.3,
+     "stage": null
     }
    ]
   },
@@ -957,6 +927,12 @@
      "arrival": "2026-12-22",
      "at": "2026-12-17T12:51+02:00",
      "score": 17.9,
+     "stage": null
+    },
+    {
+     "arrival": "2026-12-22",
+     "at": "2026-12-18T12:25+02:00",
+     "score": 16.9,
      "stage": null
     }
    ]
