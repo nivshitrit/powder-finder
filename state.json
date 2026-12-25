@@ -1,12 +1,100 @@
 {
- "last_run": "2026-12-24T13:16+02:00",
- "price_cache": {},
+ "last_run": "2026-12-25T13:25+02:00",
+ "price_cache": {
+  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-01|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-02|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GNB,LYS,TRN|2027-01-01|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GNB,LYS,TRN|2027-01-02|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GVA,LYS|2027-01-01|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GVA,LYS|2027-01-02|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GVA,TRN|2027-01-01|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|GVA,TRN|2027-01-02|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": []
+  },
+  "flights|serpapi|TLV|ZRH|2027-01-01|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": [
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 265,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAxKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0wOCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-01",
+     "price_pp_eur": 310.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-08",
+     "stops": 0
+    },
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 260,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAxKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0wOCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-01",
+     "price_pp_eur": 359.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-08",
+     "stops": 0
+    }
+   ]
+  },
+  "flights|serpapi|TLV|ZRH|2027-01-02|2027-01-08|4": {
+   "at": "2026-12-25T13:25:12.147374+02:00",
+   "data": [
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 265,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAyKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0wOCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-02",
+     "price_pp_eur": 283.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-08",
+     "stops": 0
+    },
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 260,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAyKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0wOCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-02",
+     "price_pp_eur": 447.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-08",
+     "stops": 0
+    }
+   ]
+  }
+ },
  "storms": {
   "alpe-dhuez": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 52.6,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 91.4,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -20,57 +108,28 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 27.7,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 91.4,
+     "stage": "GO"
     }
    ]
   },
   "andermatt": {
-   "alerted_at": "2026-12-13T20:56+02:00",
-   "alerted_score": 44.5,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 84.8,
    "alerted_stage": "GO",
-   "arrival": "2026-12-21",
-   "first_seen": "2026-12-13T20:56+02:00",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
+   "first_seen": "2026-12-25T13:25+02:00",
    "history": [
     {
-     "arrival": "2026-12-21",
-     "at": "2026-12-13T20:56+02:00",
-     "score": 44.5,
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 84.8,
      "stage": "GO"
-    },
-    {
-     "arrival": "2026-12-21",
-     "at": "2026-12-14T22:36+02:00",
-     "score": 29.3,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-21",
-     "at": "2026-12-16T02:08+02:00",
-     "score": 43.6,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-21",
-     "at": "2026-12-16T17:12+02:00",
-     "score": 37.1,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-21",
-     "at": "2026-12-17T12:51+02:00",
-     "score": 32.1,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-21",
-     "at": "2026-12-18T12:25+02:00",
-     "score": 20.6,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-23",
-     "at": "2026-12-20T11:59+02:00",
-     "score": 30.0,
-     "stage": null
     }
    ]
   },
@@ -115,10 +174,11 @@
    ]
   },
   "avoriaz": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 38.7,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 37.8,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-01",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -132,6 +192,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 24.0,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-01",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 37.8,
+     "stage": "GO"
     }
    ]
   },
@@ -194,10 +260,11 @@
    ]
   },
   "chamonix": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 39.5,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 65.7,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-01",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -211,6 +278,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 18.1,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-01",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 65.7,
+     "stage": "GO"
     }
    ]
   },
@@ -289,47 +362,17 @@
    ]
   },
   "engelberg": {
-   "alerted_at": "2026-12-13T20:56+02:00",
-   "alerted_score": 31.1,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 29.5,
    "alerted_stage": "GO",
-   "arrival": "2026-12-21",
-   "first_seen": "2026-12-13T20:56+02:00",
+   "arrival": "2027-01-02",
+   "first_seen": "2026-12-25T13:25+02:00",
    "history": [
     {
-     "arrival": "2026-12-21",
-     "at": "2026-12-13T20:56+02:00",
-     "score": 31.1,
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 29.5,
      "stage": "GO"
-    },
-    {
-     "arrival": "2026-12-22",
-     "at": "2026-12-14T22:36+02:00",
-     "score": 25.9,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-22",
-     "at": "2026-12-16T02:08+02:00",
-     "score": 29.9,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-23",
-     "at": "2026-12-16T17:12+02:00",
-     "score": 20.4,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-23",
-     "at": "2026-12-17T12:51+02:00",
-     "score": 26.9,
-     "stage": null
-    },
-    {
-     "arrival": "2026-12-22",
-     "at": "2026-12-18T12:25+02:00",
-     "score": 15.1,
-     "stage": null
     }
    ]
   },
@@ -408,10 +451,11 @@
    ]
   },
   "la-grave": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 38.7,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 107.9,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -425,14 +469,21 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 19.0,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 107.9,
+     "stage": "GO"
     }
    ]
   },
   "la-plagne": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 47.6,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 65.7,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -446,14 +497,21 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 18.0,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 65.7,
+     "stage": "GO"
     }
    ]
   },
   "la-thuile": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 40.7,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 71.9,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -467,6 +525,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 17.2,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 71.9,
+     "stage": "GO"
     }
    ]
   },
@@ -474,7 +538,7 @@
    "alerted_at": "2026-12-23T13:16+02:00",
    "alerted_score": 43.2,
    "alerted_stage": "GO",
-   "arrival": "2026-12-27",
+   "arrival": "2026-12-28",
    "bluebird_alerted": true,
    "first_seen": "2026-12-22T13:12+02:00",
    "history": [
@@ -495,6 +559,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 43.2,
      "stage": null
+    },
+    {
+     "arrival": "2026-12-28",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 29.5,
+     "stage": "GO"
     }
    ]
   },
@@ -502,7 +572,7 @@
    "alerted_at": "2026-12-23T13:16+02:00",
    "alerted_score": 81.4,
    "alerted_stage": "GO",
-   "arrival": "2026-12-27",
+   "arrival": "2026-12-28",
    "bluebird_alerted": true,
    "first_seen": "2026-12-21T13:39+02:00",
    "history": [
@@ -529,6 +599,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 43.9,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-28",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 31.7,
+     "stage": "GO"
     }
    ]
   },
@@ -536,7 +612,7 @@
    "alerted_at": "2026-12-23T13:16+02:00",
    "alerted_score": 76.8,
    "alerted_stage": "GO",
-   "arrival": "2026-12-27",
+   "arrival": "2026-12-28",
    "bluebird_alerted": true,
    "first_seen": "2026-12-21T13:39+02:00",
    "history": [
@@ -562,6 +638,12 @@
      "arrival": "2026-12-27",
      "at": "2026-12-24T13:16+02:00",
      "score": 71.3,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-28",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 56.1,
      "stage": "GO"
     }
    ]
@@ -591,14 +673,36 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 64.5,
      "stage": "GO"
+    },
+    {
+     "arrival": "2026-12-28",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 32.8,
+     "stage": null
+    }
+   ]
+  },
+  "st-anton": {
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 29.1,
+   "alerted_stage": "GO",
+   "arrival": "2026-12-28",
+   "first_seen": "2026-12-25T13:25+02:00",
+   "history": [
+    {
+     "arrival": "2026-12-28",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 29.1,
+     "stage": "GO"
     }
    ]
   },
   "trois-vallees": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 44.2,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 69.1,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -612,14 +716,21 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 19.2,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 69.1,
+     "stage": "GO"
     }
    ]
   },
   "val-disere-tignes": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 28.5,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 108.2,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -633,14 +744,21 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 12.2,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 108.2,
+     "stage": "GO"
     }
    ]
   },
   "verbier": {
-   "alerted_at": "2026-12-23T13:16+02:00",
-   "alerted_score": 30.8,
+   "alerted_at": "2026-12-25T13:25+02:00",
+   "alerted_score": 53.4,
    "alerted_stage": "GO",
-   "arrival": "2026-12-31",
+   "arrival": "2027-01-02",
+   "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
     {
@@ -654,6 +772,12 @@
      "at": "2026-12-24T13:16+02:00",
      "score": 15.6,
      "stage": null
+    },
+    {
+     "arrival": "2027-01-02",
+     "at": "2026-12-25T13:25+02:00",
+     "score": 53.4,
+     "stage": "GO"
     }
    ]
   }
