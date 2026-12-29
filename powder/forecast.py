@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import statistics
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -38,6 +39,7 @@ class ModelSeries:
     sun_frac: Series = field(default_factory=list)  # sunshine / daylight duration, 0..1
     snow_overnight: Series = field(default_factory=list)  # cm, snowfall 00-09 local (lands before the lifts open)
     snow_lifts: Series = field(default_factory=list)  # cm, snowfall 09-16 local (falls while you ski)
+    vis_lifts: Series = field(default_factory=list)  # m, median visibility 09-16 local (None if the model has none)
 
 
 @dataclass
@@ -139,6 +141,15 @@ def _snow_between(times: list[str], snow: Series, start_h: int, end_h: int) -> d
     return dict(acc)
 
 
+def _median_between(times: list[str], values: Series, start_h: int, end_h: int) -> dict[str, float]:
+    """Per day: median of the hourly values in the hours ending in (start_h, end_h] local (days with no values are left out)."""
+    by_day: dict[str, list[float]] = defaultdict(list)
+    for t, v in zip(times, values):
+        if v is not None and start_h < int(t[11:13]) <= end_h:
+            by_day[t[:10]].append(v)
+    return {d: statistics.median(vs) for d, vs in by_day.items()}
+
+
 def _ratio(num: Series, den: Series) -> Series:
     return [n / d if n is not None and d else None for n, d in zip(num, den)]
 
@@ -158,7 +169,7 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
                 **_coords(resorts, "mid"),
                 **common,
                 "daily": "snowfall_sum,rain_sum,precipitation_sum,sunshine_duration,daylight_duration",
-                "hourly": "freezing_level_height,snow_depth,snowfall,temperature_2m",
+                "hourly": "freezing_level_height,snow_depth,snowfall,temperature_2m,visibility",
             },
             cfg.cache_ttl_minutes,
         )
@@ -186,6 +197,7 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
             stemp = _snow_temp_daily(h["time"], hsnow, _var(h, "temperature_2m", model, single))
             overnight = _snow_between(h["time"], hsnow, 0, 9)
             lifts = _snow_between(h["time"], hsnow, 9, 16)
+            vis = _median_between(h["time"], _var(h, "visibility", model, single), 9, 16)
             rf.det[model] = ModelSeries(
                 snow_mid=_var(m["daily"], "snowfall_sum", model, single),
                 rain_mid=_var(m["daily"], "rain_sum", model, single),
@@ -201,6 +213,7 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
                 ),
                 snow_overnight=[overnight.get(d) for d in day_strs],
                 snow_lifts=[lifts.get(d) for d in day_strs],
+                vis_lifts=[vis.get(d) for d in day_strs],
             )
         out[resort.id] = rf
     return out

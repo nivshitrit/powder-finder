@@ -52,7 +52,7 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
         + " ".join(f"{short[m]:>5}" for m in models)
         + f"  {'ens50':>5} {'p10-p90':>9}  {'summit':>6}"
         + f"  {'rain':>4} {'wind':>4} {'base':>5}"
-        + f"  {'snowC':>5} {'sun':>3}"
+        + f"  {'snowC':>5} {'sun':>3} {'wo':>2}"
     )
     lines = [head, "-" * len(head)]
 
@@ -67,7 +67,7 @@ def format_table(bests: list[DateScore], resorts: list[Resort], cfg: Config) -> 
             + " ".join(f(ds.det_cm.get(m), 5) for m in models)
             + f"  {f(ds.ens_median, 5)} {spread:>9}"
             + f"  {f(ds.summit_cm, 6)}  {ds.rain_days:>4} {ds.wind_days:>4} {f(ds.base_cm, 5)}{'r' if ds.base_src == 'resort' else ' '}"
-            + f" {f(ds.snow_temp_c, 5)} {len(ds.bluebird_days):>3}"
+            + f" {f(ds.snow_temp_c, 5)} {len(ds.bluebird_days):>3} {len(ds.whiteout_days):>2}"
         )
     return "\n".join(lines)
 

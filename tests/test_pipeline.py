@@ -321,12 +321,14 @@ def test_entry_shows_score_confidence_bluebird_and_trend(cfg):
     t.ds.ens_p_go, t.ds.ens_p10, t.ds.ens_p90 = 0.85, 48, 112
     t.ds.quality, t.ds.snow_temp_c = "cold", -9.4
     t.ds.bluebird_days = [date(2026, 12, 6)]
+    t.ds.whiteout_days = [date(2026, 12, 8), date(2026, 12, 9)]
     t.trend = [55.0, 68.0, 80.0]
     t.reason = "new"
     e = flight_entry(1, t, cfg)
     assert "score 80" in e and "🥶 dry powder (-9°C)" in e
     assert "🟢 85% chance of ≥50 cm · likely 48–112 cm" in e
     assert "☀️ Bluebird days: Sun 06" in e
+    assert "🌫 whiteout Tue 08, Wed 09" in e
     assert "📈 55 → 68 → 80 · new" in e
 
 
@@ -334,7 +336,7 @@ def test_entry_without_ensemble_or_history_stays_short(cfg):
     from powder.notify import flight_entry
 
     e = flight_entry(1, _trip(cfg, "la-plagne", 80, flight_pp=300), cfg)
-    assert "chance" not in e and "📈" not in e and "➡️" not in e and "☀️" not in e
+    assert "chance" not in e and "📈" not in e and "➡️" not in e and "☀️" not in e and "🌫" not in e
 
 
 def test_score_trend(cfg):

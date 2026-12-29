@@ -3,7 +3,7 @@
 Each panel: one bar per day = forecast new snow at mid-mountain (deterministic-model mean where the models
 cover the day, ensemble median beyond), with its value on top. Ski days [D, D+5] are shaded,
 with dark bold bars; the rest are light. Under the day labels: max summit wind gust per day (km/h, deterministic-model mean),
-red and bold above the lift-hold threshold. Under the title: snow depth now at top/bottom,
+red and bold above the lift-hold threshold. "WO" over a ski day marks a whiteout (no visibility, or heavy snow + wind). Under the title: snow depth now at top/bottom,
 as reported by the resort (snow-forecast.com).
 """
 
@@ -133,6 +133,10 @@ def render(
                     fontweight="bold" if i else "normal",
                 )
 
+        # whiteout marker over ski days with poor visibility or a blizzard while the lifts run
+        for d in ds.whiteout_days:
+            ax.text(d, ymax * 0.86, "WO", ha="center", va="top", fontsize=7, color=TEXT_2, fontweight="bold", zorder=3)
+
         # wind row under the day labels: max summit gust, km/h
         wind_y = -0.22
         ax.text(-0.025, wind_y, "gust\nkm/h", transform=ax.transAxes, ha="right", va="center", fontsize=6.5, color=MUTED)
@@ -178,7 +182,7 @@ def render(
         0.01,
         0.005,
         "Bars: forecast new snow per day at mid-mountain (model mean; ensemble median beyond ~10 days).\n"
-        f"Gust: max summit wind, red = above {gust_kmh:.0f} km/h (likely lift holds).\n"
+        f"Gust: max summit wind, red = above {gust_kmh:.0f} km/h (likely lift holds). WO = whiteout: no visibility or blizzard 09–16.\n"
         "Depth: resort report (snow-forecast.com); (+N new) = model snow since the report's last snowfall; "
         "→ = projected mid-mountain depth on arrival incl. new + forecast snow (settled).",
         fontsize=6.5,

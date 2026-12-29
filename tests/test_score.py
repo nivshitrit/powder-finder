@@ -273,3 +273,28 @@ def test_catch_up_needs_last_snowfall_date():
     rep = SnowReport(top_cm=120, bottom_cm=40)
     snowreport.catch_up(rep, {"top": {date(2026, 11, 29): 30.0}}, TODAY)
     assert rep.since_top_cm is None and rep.since_bottom_cm is None
+
+
+def test_whiteout_days_from_lift_snow_or_visibility(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).whiteout_days == []  # no hourly data -> unknown, not whiteout
+    _set(rf, "snow_lifts", {i: 0.0 for i in range(len(rf.dates))})
+    _set(rf, "snow_lifts", {4: 20.0, 5: 10.0, 6: 3.0, 9: 12.0})  # day 4 is before arrival
+    _set(rf, "gust_summit", {i: 20.0 for i in range(len(rf.dates))})
+    _set(rf, "gust_summit", {4: 80.0, 5: 60.0, 6: 65.0})  # under the lift-hold gust; day 6: windy but only light snow; day 9: heavy snow, calm
+    _set(rf, "vis_lifts", {7: 150.0, 8: 5000.0})  # day 7: cloud on the hill
+    ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert [(d - TODAY).days for d in ds.whiteout_days] == [5, 7]
+    plain = score_date(with_storm(quiet, STORM, ensemble=True), chamonix, LEAD5, TODAY, cfg)
+    assert ds.score == plain.score  # reported only
+
+
+def test_median_visibility_in_lift_hours():
+    from powder.forecast import _median_between
+
+    times = [f"2026-12-10T{h:02d}:00" for h in range(24)]
+    vis = [20000.0] * 24
+    for h in range(10, 15):  # 5 of the 7 lift hours (10..16) in cloud
+        vis[h] = 100.0
+    assert _median_between(times, vis, 9, 16) == {"2026-12-10": 100.0}
+    assert _median_between(times, [None] * 24, 9, 16) == {}

@@ -69,6 +69,8 @@ def _warnings(ds: DateScore) -> str:
         warn.append(f"🌧 {ds.rain_days} day(s) of rain on fresh snow")
     if ds.wind_days:
         warn.append(f"💨 {ds.wind_days} windy day(s)")
+    if ds.whiteout_days:
+        warn.append("🌫 whiteout " + ", ".join(f"{d:%a %d}" for d in ds.whiteout_days))
     if ds.base_factor > 1:
         warn.append(f"🏔 deep base ~{ds.base_cm} cm")
     if ds.base_factor < 1:

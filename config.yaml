@@ -44,6 +44,12 @@ score:
   bluebird_min_models: 2
   bluebird_day_bonus: 0.03
   bluebird_max_factor: 1.12
+  # whiteout = no visibility while the lifts run: median model visibility 09-16 under 300 m (cloud sitting on the
+  # mountain), or a blizzard: >= 7 cm falling 09-16 with summit gusts above 50 km/h. Heavy snow alone isn't one
+  # (storm days are often great in the trees). Reported only, doesn't change the score
+  whiteout_lift_snow_cm: 7
+  whiteout_gust_kmh: 50
+  whiteout_vis_m: 300
 
 alerts:
   go:                   # deterministic models agree, close in

@@ -121,6 +121,12 @@ class ScoreCfg(BaseModel):
     bluebird_min_models: int = 2
     bluebird_day_bonus: float = 0.03
     bluebird_max_factor: float = 1.12
+    # whiteout day (reported only, doesn't change the score): a model-mean median visibility 09-16 below whiteout_vis_m
+    # (cloud / fog on the hill), or a blizzard: >= whiteout_lift_snow_cm falling 09-16 with summit gusts above
+    # whiteout_gust_kmh (blowing snow, which model visibility tends to miss). Heavy snow alone isn't a whiteout.
+    whiteout_lift_snow_cm: float = 7.0
+    whiteout_gust_kmh: float = 50.0
+    whiteout_vis_m: float = 300.0
 
     @model_validator(mode="after")
     def _check_weights(self) -> "ScoreCfg":

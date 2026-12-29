@@ -50,6 +50,7 @@ class DateScore:
     bluebird_days: list[date] = field(default_factory=list)  # powder + clear-sky ski days
     bluebird_fresh_cm: list[float] = field(default_factory=list)  # fresh snow on each bluebird day (same order)
     bluebird_factor: float = 1.0
+    whiteout_days: list[date] = field(default_factory=list)  # heavy snow or no visibility while the lifts run
     score: float = 0.0
     stage: str | None = None
     models_over: int = 0  # deterministic models with >= go.cm
@@ -116,6 +117,19 @@ def bluebird_fresh(rf: ResortForecast, day: date, cfg: Config) -> float | None:
     fresh = sum(_day_mean(rf, "snow_mid", day - timedelta(days=k)) or 0.0 for k in (1, 2))
     fresh += _day_mean(rf, "snow_overnight", day) or 0.0
     return round(fresh, 1) if fresh >= sc.bluebird_fresh_cm else None
+
+
+def is_whiteout(rf: ResortForecast, day: date, cfg: Config) -> bool:
+    """Poor visibility while the lifts run (median 09-16 below whiteout_vis_m, mean of the models that report it), or a
+    blizzard: >= whiteout_lift_snow_cm falling 09-16 with summit gusts above whiteout_gust_kmh. Heavy snow in calm air
+    isn't a whiteout. Unknown without hourly data (backtests, old fixtures)."""
+    sc = cfg.score
+    vis = _day_mean(rf, "vis_lifts", day)
+    if vis is not None and vis < sc.whiteout_vis_m:
+        return True
+    lifts = _day_mean(rf, "snow_lifts", day)
+    gust = _day_mean(rf, "gust_summit", day)
+    return lifts is not None and gust is not None and lifts >= sc.whiteout_lift_snow_cm and gust > sc.whiteout_gust_kmh
 
 
 def _quantile(xs: list[float], q: float) -> float:
@@ -237,6 +251,8 @@ def score_date(
             gust = _day_values(rf, "gust_summit", day)
             windy = bool(gust) and statistics.mean(gust) > sc.gust_kmh
             ds.wind_days += windy
+            if is_whiteout(rf, day, cfg):
+                ds.whiteout_days.append(day)
             if not windy and (fresh := bluebird_fresh(rf, day, cfg)) is not None:
                 ds.bluebird_days.append(day)
                 ds.bluebird_fresh_cm.append(fresh)
