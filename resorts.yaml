@@ -21,20 +21,6 @@ resorts:
     lift_pass_6d_eur: 390
     lodging_query: Chamonix-Mont-Blanc
 
-  - id: verbier
-    name: Verbier
-    snowforecast: Verbier
-    country: CH
-    lat: 46.0961
-    lon: 7.2286
-    base_m: 1500
-    summit_m: 3330
-    mid_m: 2200
-    airports:
-      - {iata: GVA, transfer_hours: 2.0, transfer_eur_pp: 55}
-    lift_pass_6d_eur: 450
-    lodging_query: Verbier
-
   - id: val-disere-tignes
     name: Val d'Isère / Tignes
     snowforecast: Val-d-Isere
@@ -125,63 +111,6 @@ resorts:
       - {iata: TRN, transfer_hours: 2.5, transfer_eur_pp: 60}
     lift_pass_6d_eur: 260
     lodging_query: La Grave
-
-  # ---------------------------------------------------------------- ZRH cluster
-  - id: laax
-    name: Laax
-    snowforecast: Flims-Laax
-    country: CH
-    lat: 46.8075
-    lon: 9.2577
-    base_m: 1100
-    summit_m: 3018
-    mid_m: 2000
-    airports:
-      - {iata: ZRH, transfer_hours: 2.0, transfer_eur_pp: 50}
-    lift_pass_6d_eur: 420
-    lodging_query: Laax
-
-  - id: andermatt
-    name: Andermatt
-    snowforecast: Andermatt
-    country: CH
-    lat: 46.6356
-    lon: 8.5939
-    base_m: 1447
-    summit_m: 2961
-    mid_m: 2200
-    airports:
-      - {iata: ZRH, transfer_hours: 1.75, transfer_eur_pp: 45}
-    lift_pass_6d_eur: 400
-    lodging_query: Andermatt
-
-  - id: engelberg
-    name: Engelberg
-    snowforecast: Engelberg
-    country: CH
-    lat: 46.8205
-    lon: 8.4013
-    base_m: 1050
-    summit_m: 3020
-    mid_m: 1900
-    airports:
-      - {iata: ZRH, transfer_hours: 1.25, transfer_eur_pp: 40}
-    lift_pass_6d_eur: 390
-    lodging_query: Engelberg
-
-  - id: davos
-    name: Davos Klosters
-    snowforecast: Davos
-    country: CH
-    lat: 46.8027
-    lon: 9.8360
-    base_m: 1560
-    summit_m: 2844
-    mid_m: 2200
-    airports:
-      - {iata: ZRH, transfer_hours: 2.25, transfer_eur_pp: 55}
-    lift_pass_6d_eur: 410
-    lodging_query: Davos
 
   # ------------------------------------------------------- INN / MUC / SZG cluster
   - id: st-anton

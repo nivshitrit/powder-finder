@@ -187,29 +187,29 @@ def _trip(cfg, rid, score, flight_pp=None, night=None, stage="GO"):
 
 def test_two_sheets_sorted_by_price(cfg):
     a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # flight 500, total 500+175=675
-    b = _trip(cfg, "verbier", 90, flight_pp=300, night=600)  # flight 300, total 300+1050=1350
+    b = _trip(cfg, "la-plagne", 90, flight_pp=300, night=600)  # flight 300, total 300+1050=1350
     c = _trip(cfg, "chamonix", 70, flight_pp=400)  # no stay found
-    d = _trip(cfg, "laax", 99)  # not priced
+    d = _trip(cfg, "obertauern", 99)  # not priced
     trips = [a, b, c, d]
     assert a.total_pp == 500 + round(100 * 7 / 4)
     assert c.total_pp is None and d.flight_pp is None
 
-    assert [t.resort.id for t in by_flight(trips)] == ["verbier", "chamonix", "gudauri", "laax"]
-    assert [t.resort.id for t in by_total(trips)][:2] == ["gudauri", "verbier"]
+    assert [t.resort.id for t in by_flight(trips)] == ["la-plagne", "chamonix", "gudauri", "obertauern"]
+    assert [t.resort.id for t in by_total(trips)][:2] == ["gudauri", "la-plagne"]
 
     one, two = format_messages(trips, cfg)
-    assert one.index("Verbier") < one.index("Chamonix") < one.index("Gudauri") < one.index("Not priced")
-    assert "Laax" in one.split("Not priced")[1]
+    assert one.index("La Plagne") < one.index("Chamonix") < one.index("Gudauri") < one.index("Not priced")
+    assert "Obertauern" in one.split("Not priced")[1]
     assert "GO" not in one + two and "WATCH" not in one + two
     assert "<b>€300</b>" in one
-    assert two.index("Gudauri") < two.index("Verbier")
+    assert two.index("Gudauri") < two.index("La Plagne")
     assert "<b>1. €675</b>" in two and "No stay priced" in two and "Chamonix" in two
     assert "budget" not in one + two
     assert len(one) <= 4096 and len(two) <= 4096
 
 
 def test_no_prices_sends_one_message(cfg):
-    msgs = format_messages([_trip(cfg, "gudauri", 40), _trip(cfg, "laax", 60)], cfg)
+    msgs = format_messages([_trip(cfg, "gudauri", 40), _trip(cfg, "obertauern", 60)], cfg)
     assert len(msgs) == 1 and "set SERPAPI_KEY" in msgs[0]
 
 
@@ -234,7 +234,7 @@ def test_state_json_is_valid():
 def test_long_message_is_split_not_truncated(cfg):
     from powder.notify import split_message, visible_len
 
-    trips = [_trip(cfg, r, 50) for r in ["laax", "davos", "engelberg", "andermatt", "verbier",
+    trips = [_trip(cfg, r, 50) for r in ["obertauern", "st-anton", "lech-zurs", "mayrhofen", "la-plagne",
                                                         "chamonix", "avoriaz", "ischgl", "solden", "livigno"]]
     cfg.alerts.max_resorts_in_message = 10
     for t in trips:  # make every entry long (visible text; link URLs don't count)
@@ -276,17 +276,17 @@ def test_no_budget_means_no_ping(cfg):
 def test_budget_pings_when_a_trip_is_under(cfg, monkeypatch):
     monkeypatch.delenv("TELEGRAM_MENTION", raising=False)
     a = _trip(cfg, "gudauri", 40, flight_pp=500, night=100)  # total 675
-    b = _trip(cfg, "verbier", 90, flight_pp=300, night=600)  # total 1350
+    b = _trip(cfg, "la-plagne", 90, flight_pp=300, night=600)  # total 1350
     cfg.budget.max_eur_pp = 700
     cfg.budget.mention = "niv"
     one, _two = format_messages([a, b], cfg)
     ping = one.split("\n\n")[0]
     assert "POWDER ALERT" not in one
-    assert ping.startswith("💰 @niv") and "Gudauri, Georgia €675" in ping and "Verbier" not in ping
+    assert ping.startswith("💰 @niv") and "Gudauri, Georgia €675" in ping and "La Plagne" not in ping
 
     cfg.budget.price = "flight"  # both flights are under 700
     one, _ = format_messages([a, b], cfg)
-    assert "2 trip(s)" in one and one.index("Verbier, Switzerland €300") < one.index("Gudauri, Georgia €500")
+    assert "2 trip(s)" in one and one.index("La Plagne (Paradiski), France €300") < one.index("Gudauri, Georgia €500")
 
     monkeypatch.setenv("TELEGRAM_MENTION", "12345")
     one, _ = format_messages([a, b], cfg)
@@ -317,7 +317,7 @@ def test_split_message_keeps_every_entry():
 def test_entry_shows_score_confidence_bluebird_and_trend(cfg):
     from powder.notify import flight_entry
 
-    t = _trip(cfg, "verbier", 80, flight_pp=300)
+    t = _trip(cfg, "la-plagne", 80, flight_pp=300)
     t.ds.ens_p_go, t.ds.ens_p10, t.ds.ens_p90 = 0.85, 48, 112
     t.ds.quality, t.ds.snow_temp_c = "cold", -9.4
     t.ds.bluebird_days = [date(2026, 12, 6)]
@@ -333,7 +333,7 @@ def test_entry_shows_score_confidence_bluebird_and_trend(cfg):
 def test_entry_without_ensemble_or_history_stays_short(cfg):
     from powder.notify import flight_entry
 
-    e = flight_entry(1, _trip(cfg, "verbier", 80, flight_pp=300), cfg)
+    e = flight_entry(1, _trip(cfg, "la-plagne", 80, flight_pp=300), cfg)
     assert "chance" not in e and "📈" not in e and "➡️" not in e and "☀️" not in e
 
 
@@ -416,12 +416,12 @@ def test_bluebird_message(cfg, monkeypatch):
 
     monkeypatch.delenv("TELEGRAM_MENTION", raising=False)
     assert bluebird_message([], cfg) == ""
-    t = _trip(cfg, "verbier", 80, flight_pp=300)
+    t = _trip(cfg, "la-plagne", 80, flight_pp=300)
     t.ds.bluebird_days = [date(2026, 12, 6), date(2026, 12, 7), date(2026, 12, 8)]
     cfg.budget.mention = "niv"
     m = bluebird_message([t], cfg)
     assert m.startswith("☀️☀️☀️ @niv <b>Bluebird alert: 1 storm with 3+ sunny powder days</b>")
-    assert "Verbier, Switzerland" in m and "€300/pp" in m and "Sun 06 · Mon 07 · Tue 08" in m
+    assert "La Plagne (Paradiski), France" in m and "€300/pp" in m and "Sun 06 · Mon 07 · Tue 08" in m
     assert "Bluebird = ≥15 cm fresh by morning" in m and "ECMWF + ICON agree" in m
     t.ds.bluebird_fresh_cm = [32.0, 25.4, 18.0]
     assert "Sun 06 (32 cm fresh) · Mon 07 (25 cm fresh) · Tue 08 (18 cm fresh)" in bluebird_message([t], cfg)
