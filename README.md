@@ -16,7 +16,8 @@ the report opens with a 💰 line that tags you and lists those trips. Otherwise
 **Bluebird alert**: when a storm that passes GO has ≥ 3 bluebird days (`alerts.bluebird_days`, `0` = off), it gets
 its own ☀️☀️☀️ message, sent before the charts. The message tags the same person as the budget ping and is pinned in
 the chat, so it's still at the top if you haven't checked for days. It goes out once per storm. A storm that already
-alerted and only later turns sunny alerts again at that point.
+alerted and only later turns sunny alerts again at that point. Each day shows its fresh snow, e.g. `Sun 03 (32 cm fresh)`. Because the sun has to be confirmed by ICON (~7 days), 3 bluebird days usually
+show up 3–4 days before arrival.
 
 A resort alerts only when at least 2 of 3 deterministic models agree on ≥ 50 cm and the ensemble median is ≥ 20 cm,
 3–8 days out. That's the only alert level: if it fires, book.
@@ -75,7 +76,7 @@ All values are at **mid-mountain elevation**, so rain in the valley isn't mistak
 - **score**: weighted fresh snow (the 72 h before day 1 has weight 1.0, the last ski day 0.3) × rain factor × wind factor × base factor (×0.75 under 50 cm, ×1.1 at 150 cm or more) × snow quality × bluebird bonus.
   - rain day: ≥ 5 mm rain at mid, or ≥ 5 mm precipitation while the freezing level is more than 300 m above mid. It only counts once ≥ 10 cm has fallen earlier in the window: rain before the storm is harmless, rain on fresh powder ruins it.
   - snow quality: air temperature at mid while it snowed (weighted by hourly snowfall). ≤ −8 °C = dry powder ×1.1, above −2 °C = heavy, wet snow ×0.85.
-  - bluebird day: a ski day with sunshine ≥ 60 % of daylight after ≥ 20 cm fell in the window, and no wind hold. +3 % each, at most +12 %.
+  - bluebird day = powder day + clear skies: a ski day with ≥ 15 cm fresh (the 2 days before plus overnight, 00–09), < 2 cm falling 09–16, ≥ 60 % of daylight sunny in **both** ECMWF and ICON, and no wind hold. GFS sunshine is ignored: it forecasts ~90 % sun on days it also snows 30 cm. ICON reaches about 7 days, so bluebird days only show up within a week. +3 % each, at most +12 %.
   - wind day: summit gusts > 70 km/h on a ski day, so lifts are likely closed.
   - thin base: projected snow depth at mid on day D < 50 cm. Projected = the resort-reported depth today (mean of top and bottom, from snow-forecast.com) + half of the forecast snowfall from today to D (fresh snow settles). If a resort has no report, it falls back to the model snow depth; models put it on their own grid, which is often lower than mid-mountain, so the code takes the most generous model. In the `forecast-only` table, a base ending in `r` came from the resort report.
 - **alert** (`alerts.go` in the config): at least 2 models with ≥ 50 cm, ensemble median ≥ 40 % of that (20 cm), score ≥ 25, lead 3–8 days.

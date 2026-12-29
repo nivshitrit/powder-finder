@@ -50,8 +50,12 @@ def _confidence_line(ds: DateScore, cfg: Config) -> str:
 
 
 def _bluebird_line(ds: DateScore) -> str:
-    """Sunny ski days after the snow fell."""
-    return ("☀️ Bluebird days: " + " · ".join(f"{d:%a %d}" for d in ds.bluebird_days)) if ds.bluebird_days else ""
+    """Powder + clear-sky ski days, each with its fresh snow."""
+    if not ds.bluebird_days:
+        return ""
+    fresh = ds.bluebird_fresh_cm if len(ds.bluebird_fresh_cm) == len(ds.bluebird_days) else [None] * len(ds.bluebird_days)
+    days = [f"{d:%a %d}" + (f" ({cm:.0f} cm fresh)" if cm is not None else "") for d, cm in zip(ds.bluebird_days, fresh)]
+    return "☀️ Bluebird days: " + " · ".join(days)
 
 
 def _ds_lines(ds: DateScore, cfg: Config) -> list[str]:
@@ -183,6 +187,13 @@ def bluebird_message(trips: list[Trip], cfg: Config) -> str:
             "   " + _bluebird_line(ds),
             *_links(t, "flights", "airbnb", "booking"),
         ]
+    sc = cfg.score
+    models = " + ".join(m.split("_")[0].upper() for m in sc.bluebird_sun_models)
+    lines += [
+        "",
+        f"<i>Bluebird = ≥{sc.bluebird_fresh_cm:.0f} cm fresh by morning, then ≥{sc.bluebird_sun_frac:.0%} sunshine "
+        f"({models} agree), no lift-closing wind.</i>",
+    ]
     return "\n".join(lines)
 
 

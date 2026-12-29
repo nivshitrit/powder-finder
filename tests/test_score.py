@@ -182,17 +182,77 @@ def test_snow_quality_from_temperature(quiet, chamonix, cfg):
     assert heavy.quality == "heavy" and heavy.score < plain.score
 
 
-def test_bluebird_days_after_the_storm(quiet, chamonix, cfg):
-    rf = with_storm(quiet, STORM, ensemble=True)
+def _sun(rf, values: dict[int, float], models=None):
+    """Set sun_frac (day index -> value) on the given models (default all); other days stay overcast."""
+    for m, s in rf.det.items():
+        if models is None or m in models:
+            s.sun_frac[:] = [values.get(i, 0.0) if v is not None else None for i, v in enumerate(s.snow_mid)]
+
+
+def test_bluebird_days_are_powder_plus_sun(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)  # 30 + 30 cm on days 3, 4; arrival day 5
+    _set(rf, "sun_frac", {})
     base = score_date(rf, chamonix, LEAD5, TODAY, cfg)
-    _set(rf, "sun_frac", {i: 0.0 for i in range(len(rf.dates))} | {2: 0.9, 5: 0.9, 6: 0.8})
+    assert base.bluebird_days == []
+    _sun(rf, {2: 0.9, 5: 0.9, 6: 0.8})
     ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
-    assert [(d - TODAY).days for d in ds.bluebird_days] == [5, 6]  # day 2 is before arrival and before the snow
+    # day 2 is before arrival; days 5 and 6 have the dump within the 2 days before
+    assert [(d - TODAY).days for d in ds.bluebird_days] == [5, 6]
+    assert ds.bluebird_fresh_cm == [60.0, 30.0]
     assert ds.bluebird_factor == 1 + 2 * cfg.score.bluebird_day_bonus
     assert ds.score > base.score
-    _set(rf, "sun_frac", {i: 0.9 for i in range(len(rf.dates))})
-    capped = score_date(rf, chamonix, LEAD5, TODAY, cfg)
-    assert capped.bluebird_factor == cfg.score.bluebird_max_factor
+
+
+def test_sunny_day_with_old_snow_is_not_bluebird(quiet, chamonix, cfg):
+    rf = with_storm(quiet, {2: 30.0, 3: 30.0}, ensemble=True)
+    _set(rf, "sun_frac", {})
+    _sun(rf, {i: 0.9 for i in range(16)})
+    ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    # day 5 still has the day-3 snow within 2 days; day 6 onward the snow is 3+ days old: just a sunny day
+    assert [(d - TODAY).days for d in ds.bluebird_days] == [5]
+
+
+def test_overnight_snow_makes_a_powder_morning(quiet, chamonix, cfg):
+    rf = with_storm(quiet, {4: 10.0, 5: 8.0}, ensemble=True)
+    _set(rf, "sun_frac", {})
+    _sun(rf, {5: 0.9})
+    _set(rf, "snow_lifts", {i: 0.0 for i in range(len(rf.dates))})
+    _set(rf, "snow_overnight", {i: 0.0 for i in range(len(rf.dates))})
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_days == []  # 10 cm isn't a powder day
+    _set(rf, "snow_overnight", {5: 8.0})  # the day-5 snow fell before 09:00, then it cleared
+    ds = score_date(rf, chamonix, LEAD5, TODAY, cfg)
+    assert ds.bluebird_days == [LEAD5] and ds.bluebird_fresh_cm == [18.0]
+    _set(rf, "snow_overnight", {5: 0.0})
+    _set(rf, "snow_lifts", {5: 8.0})  # same snow, but falling while you ski: not bluebird
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_days == []
+
+
+def test_bluebird_ignores_gfs_sun_and_needs_models_to_agree(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    _set(rf, "sun_frac", {})
+    _sun(rf, {})  # every model overcast
+    _sun(rf, {5: 0.9, 6: 0.9}, models={"gfs_seamless"})  # only GFS says sunny
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_days == []
+    _sun(rf, {5: 0.9, 6: 0.9}, models={"ecmwf_ifs"})  # ECMWF agrees, ICON still overcast
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_days == []
+    _sun(rf, {5: 0.9, 6: 0.9}, models={"icon_seamless"})
+    assert len(score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_days) == 2
+
+
+def test_no_bluebird_beyond_icon_horizon(quiet, chamonix, cfg):
+    d8 = TODAY + timedelta(days=8)  # stay = days 8..13, ICON stops after day 6: ECMWF alone isn't trusted
+    rf = with_storm(quiet, {6: 30.0, 7: 30.0}, ensemble=True)
+    _set(rf, "sun_frac", {})
+    _sun(rf, {i: 0.9 for i in range(16)})
+    assert score_date(rf, chamonix, d8, TODAY, cfg).bluebird_days == []
+
+
+def test_bluebird_bonus_is_capped(quiet, chamonix, cfg):
+    rf = with_storm(quiet, STORM, ensemble=True)
+    _set(rf, "sun_frac", {})
+    _sun(rf, {5: 0.9, 6: 0.9})
+    cfg.score.bluebird_day_bonus = 0.1
+    assert score_date(rf, chamonix, LEAD5, TODAY, cfg).bluebird_factor == cfg.score.bluebird_max_factor
 
 
 def test_snow_since_report_is_added_to_base(quiet, chamonix, cfg):

@@ -34,9 +34,14 @@ score:
   cold_snow_factor: 1.1
   heavy_snow_c: -2      # > -2 °C: dense, wet snow -> penalty
   heavy_snow_factor: 0.85
-  # bluebird: sunny ski day (>= 60 % of daylight) after >= 20 cm fell -> +3 % each, at most +12 %
+  # bluebird = powder day + clear skies: a ski day with >= 15 cm fresh (the 2 days before + overnight), < 2 cm falling
+  # 09-16, and >= 60 % of daylight sunny in BOTH ECMWF and ICON (GFS sunshine is unreliable). ICON reaches ~7 days, so
+  # bluebird days only show up within a week. +3 % each, at most +12 %
   bluebird_sun_frac: 0.6
-  bluebird_after_cm: 20
+  bluebird_fresh_cm: 15
+  bluebird_lift_snow_cm: 2
+  bluebird_sun_models: [ecmwf_ifs, icon_seamless]
+  bluebird_min_models: 2
   bluebird_day_bonus: 0.03
   bluebird_max_factor: 1.12
 

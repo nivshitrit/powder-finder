@@ -110,9 +110,15 @@ class ScoreCfg(BaseModel):
     cold_snow_factor: float = 1.1
     heavy_snow_c: float = -2.0  # above: dense, wet snow
     heavy_snow_factor: float = 0.85
-    # bluebird day: a ski day with sunshine >= this share of daylight, after >= bluebird_after_cm fell in the window
+    # bluebird day = powder day + clear skies: a ski day with >= bluebird_fresh_cm fresh (the 2 days before + overnight),
+    # < bluebird_lift_snow_cm falling while the lifts run, and sunshine >= bluebird_sun_frac of daylight in every
+    # bluebird_sun_models model (at least bluebird_min_models of them must cover the day)
     bluebird_sun_frac: float = 0.6
-    bluebird_after_cm: float = 20.0
+    bluebird_fresh_cm: float = 15.0
+    bluebird_lift_snow_cm: float = 2.0
+    # GFS sunshine is unreliable (forecasts ~90 % sun on days it also snows 30 cm), so only these count
+    bluebird_sun_models: list[str] = ["ecmwf_ifs", "icon_seamless"]
+    bluebird_min_models: int = 2
     bluebird_day_bonus: float = 0.03
     bluebird_max_factor: float = 1.12
 

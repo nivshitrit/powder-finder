@@ -47,7 +47,8 @@ class DateScore:
     snow_temp_c: float | None = None  # snow-weighted air temperature at mid while it snowed in the window
     quality: str | None = None  # "cold" (light powder) | "heavy" (dense, wet) | None
     quality_factor: float = 1.0
-    bluebird_days: list[date] = field(default_factory=list)  # sunny ski days after the snow fell
+    bluebird_days: list[date] = field(default_factory=list)  # powder + clear-sky ski days
+    bluebird_fresh_cm: list[float] = field(default_factory=list)  # fresh snow on each bluebird day (same order)
     bluebird_factor: float = 1.0
     score: float = 0.0
     stage: str | None = None
@@ -89,6 +90,32 @@ def _day_values(rf: ResortForecast, attr: str, day: date) -> list[float]:
 def _day_mean(rf: ResortForecast, attr: str, day: date) -> float | None:
     vals = _day_values(rf, attr, day)
     return statistics.mean(vals) if vals else None
+
+
+def bluebird_fresh(rf: ResortForecast, day: date, cfg: Config) -> float | None:
+    """Fresh snow on `day` if it's a bluebird day (powder + clear skies), else None.
+
+    Powder: >= bluebird_fresh_cm in the 2 days before plus overnight (00-09), with < bluebird_lift_snow_cm falling
+    09-16. Clear: sunshine >= bluebird_sun_frac in every trusted model covering the day, and at least
+    bluebird_min_models of them must cover it (GFS sunshine is ignored: it forecasts sun on heavy-snow days).
+    """
+    sc = cfg.score
+    try:
+        i = rf.dates.index(day)
+    except ValueError:
+        return None
+    trusted = [rf.det[m] for m in sc.bluebird_sun_models if m in rf.det]
+    sun = [s.sun_frac[i] for s in trusted if i < len(s.sun_frac) and s.sun_frac[i] is not None]
+    if not sun or len(sun) < min(sc.bluebird_min_models, len(trusted)) or min(sun) < sc.bluebird_sun_frac:
+        return None
+    lifts = _day_mean(rf, "snow_lifts", day)
+    if lifts is None:  # no hourly split (backtests, old fixtures): assume the day's snow fell while skiing
+        lifts = _day_mean(rf, "snow_mid", day) or 0.0
+    if lifts >= sc.bluebird_lift_snow_cm:
+        return None
+    fresh = sum(_day_mean(rf, "snow_mid", day - timedelta(days=k)) or 0.0 for k in (1, 2))
+    fresh += _day_mean(rf, "snow_overnight", day) or 0.0
+    return round(fresh, 1) if fresh >= sc.bluebird_fresh_cm else None
 
 
 def _quantile(xs: list[float], q: float) -> float:
@@ -210,9 +237,9 @@ def score_date(
             gust = _day_values(rf, "gust_summit", day)
             windy = bool(gust) and statistics.mean(gust) > sc.gust_kmh
             ds.wind_days += windy
-            sun = _day_mean(rf, "sun_frac", day)
-            if not windy and sun is not None and sun >= sc.bluebird_sun_frac and fallen >= sc.bluebird_after_cm:
+            if not windy and (fresh := bluebird_fresh(rf, day, cfg)) is not None:
                 ds.bluebird_days.append(day)
+                ds.bluebird_fresh_cm.append(fresh)
         fallen += snow
 
     if temp_w >= 5:  # enough snow to judge its quality

@@ -422,6 +422,9 @@ def test_bluebird_message(cfg, monkeypatch):
     m = bluebird_message([t], cfg)
     assert m.startswith("☀️☀️☀️ @niv <b>Bluebird alert: 1 storm with 3+ sunny powder days</b>")
     assert "Verbier, Switzerland" in m and "€300/pp" in m and "Sun 06 · Mon 07 · Tue 08" in m
+    assert "Bluebird = ≥15 cm fresh by morning" in m and "ECMWF + ICON agree" in m
+    t.ds.bluebird_fresh_cm = [32.0, 25.4, 18.0]
+    assert "Sun 06 (32 cm fresh) · Mon 07 (25 cm fresh) · Tue 08 (18 cm fresh)" in bluebird_message([t], cfg)
 
 
 def test_telegram_send_returns_ids_and_pins():

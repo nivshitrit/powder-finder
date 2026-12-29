@@ -36,6 +36,8 @@ class ModelSeries:
     # Optional extras (empty in backtests / old fixtures; scoring treats a missing value as unknown)
     snow_temp_c: Series = field(default_factory=list)  # snow-weighted air temp at mid while it snowed (°C)
     sun_frac: Series = field(default_factory=list)  # sunshine / daylight duration, 0..1
+    snow_overnight: Series = field(default_factory=list)  # cm, snowfall 00-09 local (lands before the lifts open)
+    snow_lifts: Series = field(default_factory=list)  # cm, snowfall 09-16 local (falls while you ski)
 
 
 @dataclass
@@ -128,6 +130,15 @@ def _snow_temp_daily(times: list[str], snow: Series, temp: Series) -> dict[str, 
     return {d: (st / sn if sn >= MIN_SNOW_FOR_TEMP_CM else None) for d, (sn, st) in acc.items()}
 
 
+def _snow_between(times: list[str], snow: Series, start_h: int, end_h: int) -> dict[str, float]:
+    """Per day: snowfall in the hours ending in (start_h, end_h] local (Open-Meteo hourly snowfall is the preceding hour's sum)."""
+    acc: dict[str, float] = defaultdict(float)
+    for t, s_ in zip(times, snow):
+        if s_ is not None and start_h < int(t[11:13]) <= end_h:
+            acc[t[:10]] += s_
+    return dict(acc)
+
+
 def _ratio(num: Series, den: Series) -> Series:
     return [n / d if n is not None and d else None for n, d in zip(num, den)]
 
@@ -173,6 +184,8 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
             ssnow = _var(s["daily"], "snowfall_sum", model, single)
             hsnow = _var(h, "snowfall", model, single)
             stemp = _snow_temp_daily(h["time"], hsnow, _var(h, "temperature_2m", model, single))
+            overnight = _snow_between(h["time"], hsnow, 0, 9)
+            lifts = _snow_between(h["time"], hsnow, 9, 16)
             rf.det[model] = ModelSeries(
                 snow_mid=_var(m["daily"], "snowfall_sum", model, single),
                 rain_mid=_var(m["daily"], "rain_sum", model, single),
@@ -186,6 +199,8 @@ def fetch_deterministic(resorts: Sequence[Resort], cfg: ForecastCfg) -> dict[str
                     _var(m["daily"], "sunshine_duration", model, single),
                     _var(m["daily"], "daylight_duration", model, single),
                 ),
+                snow_overnight=[overnight.get(d) for d in day_strs],
+                snow_lifts=[lifts.get(d) for d in day_strs],
             )
         out[resort.id] = rf
     return out
