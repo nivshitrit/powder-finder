@@ -1,36 +1,40 @@
 {
- "last_run": "2026-12-28T14:54+02:00",
+ "last_run": "2026-12-29T14:10+02:00",
  "price_cache": {
-  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-01|2027-01-08|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-02|2027-01-08|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
-   "data": []
-  },
-  "flights|serpapi|TLV|GNB,LYS,TRN|2027-01-02|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
+  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-02|2027-01-09|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
    "data": [
     {
      "airlines": "Transavia",
      "destination": "LYS",
      "duration_min": 290,
-     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI3LTAxLTAyKABqBwgBEgNUTFZyBwgBEgNHTkJyBwgBEgNMWVNyBwgBEgNUUk4aMhIKMjAyNy0wMS0wOSgAagcIARIDR05CagcIARIDTFlTagcIARIDVFJOcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI3LTAxLTAyKABqBwgBEgNUTFZyBwgBEgNHTkJyBwgBEgNHVkFyBwgBEgNMWVMaMhIKMjAyNy0wMS0wOSgAagcIARIDR05CagcIARIDR1ZBagcIARIDTFlTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2027-01-02",
-     "price_pp_eur": 286.0,
+     "price_pp_eur": 334.0,
      "provider": "serpapi",
      "ret_date": "2027-01-09",
      "stops": 0
     }
    ]
   },
-  "flights|serpapi|TLV|GNB,LYS,TRN|2027-01-03|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
-   "data": []
+  "flights|serpapi|TLV|GNB,GVA,LYS|2027-01-03|2027-01-09|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
+   "data": [
+    {
+     "airlines": "El Al",
+     "destination": "LYS",
+     "duration_min": 295,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhoyEgoyMDI3LTAxLTAzKABqBwgBEgNUTFZyBwgBEgNHTkJyBwgBEgNHVkFyBwgBEgNMWVMaMhIKMjAyNy0wMS0wOSgAagcIARIDR05CagcIARIDR1ZBagcIARIDTFlTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-03",
+     "price_pp_eur": 746.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-09",
+     "stops": 0
+    }
+   ]
   },
   "flights|serpapi|TLV|GVA,LYS|2027-01-02|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
+   "at": "2026-12-29T14:10:14.816478+02:00",
    "data": [
     {
      "airlines": "Transavia",
@@ -38,7 +42,7 @@
      "duration_min": 290,
      "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI3LTAxLTAyKABqBwgBEgNUTFZyBwgBEgNHVkFyBwgBEgNMWVMaKRIKMjAyNy0wMS0wOSgAagcIARIDR1ZBagcIARIDTFlTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
      "out_date": "2027-01-02",
-     "price_pp_eur": 320.0,
+     "price_pp_eur": 334.0,
      "provider": "serpapi",
      "ret_date": "2027-01-09",
      "stops": 0
@@ -46,24 +50,101 @@
    ]
   },
   "flights|serpapi|TLV|GVA,LYS|2027-01-03|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
+   "at": "2026-12-29T14:10:14.816478+02:00",
+   "data": [
+    {
+     "airlines": "El Al",
+     "destination": "LYS",
+     "duration_min": 295,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhopEgoyMDI3LTAxLTAzKABqBwgBEgNUTFZyBwgBEgNHVkFyBwgBEgNMWVMaKRIKMjAyNy0wMS0wOSgAagcIARIDR1ZBagcIARIDTFlTcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-03",
+     "price_pp_eur": 746.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-09",
+     "stops": 0
+    }
+   ]
+  },
+  "flights|serpapi|TLV|GVA|2027-01-02|2027-01-09|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
    "data": []
   },
-  "flights|serpapi|TLV|GVA,TRN|2027-01-02|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
+  "flights|serpapi|TLV|GVA|2027-01-03|2027-01-09|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
    "data": []
   },
-  "flights|serpapi|TLV|GVA,TRN|2027-01-03|2027-01-09|4": {
-   "at": "2026-12-28T14:54:52.163001+02:00",
-   "data": []
+  "flights|serpapi|TLV|ZRH|2027-01-03|2027-01-10|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
+   "data": [
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 260,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAzKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0xMCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-03",
+     "price_pp_eur": 322.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-10",
+     "stops": 0
+    },
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 265,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTAzKABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0xMCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-03",
+     "price_pp_eur": 748.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-10",
+     "stops": 0
+    }
+   ]
+  },
+  "flights|serpapi|TLV|ZRH|2027-01-04|2027-01-10|4": {
+   "at": "2026-12-29T14:10:14.816478+02:00",
+   "data": [
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 265,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTA0KABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0xMCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-04",
+     "price_pp_eur": 408.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-10",
+     "stops": 0
+    },
+    {
+     "airlines": "SWISS",
+     "destination": "ZRH",
+     "duration_min": 260,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTA0KABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0xMCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-04",
+     "price_pp_eur": 449.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-10",
+     "stops": 0
+    },
+    {
+     "airlines": "El Al",
+     "destination": "ZRH",
+     "duration_min": 270,
+     "link": "https://www.google.com/travel/flights?hl=en&gl=us&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTA0KABqBwgBEgNUTFZyBwgBEgNaUkgaIBIKMjAyNy0wMS0xMCgAagcIARIDWlJIcgcIARIDVExWQAFIAXABmAEB&tfu=EgIIAg",
+     "out_date": "2027-01-04",
+     "price_pp_eur": 622.0,
+     "provider": "serpapi",
+     "ret_date": "2027-01-10",
+     "stops": 0
+    }
+   ]
   }
  },
  "storms": {
   "alpe-dhuez": {
-   "alerted_at": "2026-12-25T13:25+02:00",
-   "alerted_score": 91.4,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 133.4,
    "alerted_stage": "GO",
-   "arrival": "2027-01-02",
+   "arrival": "2027-01-03",
    "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
@@ -102,6 +183,12 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 105.0,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 133.4,
+     "stage": "GO"
     }
    ]
   },
@@ -109,7 +196,7 @@
    "alerted_at": "2026-12-25T13:25+02:00",
    "alerted_score": 84.8,
    "alerted_stage": "GO",
-   "arrival": "2027-01-04",
+   "arrival": "2027-01-03",
    "bluebird_alerted": true,
    "first_seen": "2026-12-25T13:25+02:00",
    "history": [
@@ -136,14 +223,20 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 81.5,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 81.3,
+     "stage": "GO"
     }
    ]
   },
   "avoriaz": {
-   "alerted_at": "2026-12-28T14:54+02:00",
-   "alerted_score": 67.0,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 83.8,
    "alerted_stage": "GO",
-   "arrival": "2027-01-01",
+   "arrival": "2027-01-03",
    "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
@@ -181,6 +274,12 @@
      "arrival": "2027-01-01",
      "at": "2026-12-28T14:54+02:00",
      "score": 67.0,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 83.8,
      "stage": "GO"
     }
    ]
@@ -256,12 +355,18 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 44.9,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-04",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 66.2,
+     "stage": null
     }
    ]
   },
   "chamonix": {
-   "alerted_at": "2026-12-25T13:25+02:00",
-   "alerted_score": 65.7,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 124.8,
    "alerted_stage": "GO",
    "arrival": "2027-01-03",
    "bluebird_alerted": true,
@@ -302,6 +407,12 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 68.1,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 124.8,
+     "stage": "GO"
     }
    ]
   },
@@ -328,10 +439,10 @@
    ]
   },
   "engelberg": {
-   "alerted_at": "2026-12-28T14:54+02:00",
-   "alerted_score": 56.7,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 111.4,
    "alerted_stage": "GO",
-   "arrival": "2027-01-03",
+   "arrival": "2027-01-04",
    "bluebird_alerted": true,
    "first_seen": "2026-12-25T13:25+02:00",
    "history": [
@@ -357,6 +468,12 @@
      "arrival": "2027-01-03",
      "at": "2026-12-28T14:54+02:00",
      "score": 56.7,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-04",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 111.4,
      "stage": "GO"
     }
    ]
@@ -478,14 +595,20 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 90.3,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 104.5,
+     "stage": "GO"
     }
    ]
   },
   "la-plagne": {
-   "alerted_at": "2026-12-26T12:52+02:00",
-   "alerted_score": 94.4,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 145.0,
    "alerted_stage": "GO",
-   "arrival": "2027-01-01",
+   "arrival": "2027-01-03",
    "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
@@ -524,14 +647,20 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 82.9,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 145.0,
+     "stage": "GO"
     }
    ]
   },
   "la-thuile": {
-   "alerted_at": "2026-12-25T13:25+02:00",
-   "alerted_score": 71.9,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 107.1,
    "alerted_stage": "GO",
-   "arrival": "2027-01-03",
+   "arrival": "2027-01-04",
    "bluebird_alerted": true,
    "first_seen": "2026-12-23T13:16+02:00",
    "history": [
@@ -570,6 +699,27 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 88.9,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-04",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 107.1,
+     "stage": "GO"
+    }
+   ]
+  },
+  "laax": {
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 52.4,
+   "alerted_stage": "GO",
+   "arrival": "2027-01-03",
+   "first_seen": "2026-12-29T14:10+02:00",
+   "history": [
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 52.4,
+     "stage": "GO"
     }
    ]
   },
@@ -585,6 +735,12 @@
      "arrival": "2027-01-03",
      "at": "2026-12-28T14:54+02:00",
      "score": 54.6,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 67.7,
      "stage": "GO"
     }
    ]
@@ -715,6 +871,12 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 32.0,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-04",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 60.8,
+     "stage": null
     }
    ]
   },
@@ -760,6 +922,12 @@
      "arrival": "2027-01-03",
      "at": "2026-12-28T14:54+02:00",
      "score": 110.4,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 135.1,
      "stage": "GO"
     }
    ]
@@ -807,12 +975,18 @@
      "at": "2026-12-28T14:54+02:00",
      "score": 88.8,
      "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 105.3,
+     "stage": "GO"
     }
    ]
   },
   "verbier": {
-   "alerted_at": "2026-12-25T13:25+02:00",
-   "alerted_score": 53.4,
+   "alerted_at": "2026-12-29T14:10+02:00",
+   "alerted_score": 85.8,
    "alerted_stage": "GO",
    "arrival": "2027-01-03",
    "bluebird_alerted": true,
@@ -852,6 +1026,12 @@
      "arrival": "2027-01-03",
      "at": "2026-12-28T14:54+02:00",
      "score": 60.3,
+     "stage": "GO"
+    },
+    {
+     "arrival": "2027-01-03",
+     "at": "2026-12-29T14:10+02:00",
+     "score": 85.8,
      "stage": "GO"
     }
    ]
